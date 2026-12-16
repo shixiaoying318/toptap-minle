@@ -535,6 +535,8 @@ body:has(dialog[open]){overflow:hidden}
  .hours-table em,.hours-table .hour-gap small{color:#666;font-style:normal;font-size:12px}
  .hours-table .support em{color:inherit}
  .hours-table tbody th{font-size:13px;line-height:1.5}
+ .hours-table time span{display:block;white-space:nowrap}
+ .hours-table time span:first-child{font-size:12px;color:var(--muted);font-weight:400}
  .hour-foot,.next-period{font-size:12px}
  .bulletin{margin-top:10px}
  .bulletin .waiting{display:flex;gap:6px 14px;align-items:center;flex-wrap:wrap}
@@ -735,8 +737,8 @@ function showHours(){
  const slice=rows.slice(hourPage*limit,(hourPage+1)*limit);
  const delta=x=>Number.isFinite(x)?signed(x):'—';
  const body=slice.map(r=>{
-   const t='<th scope="row"><time>'+esc(stamp(r.slot))+'</time></th>';
-   if(!good(r))return '<tr class="hour-missing">'+t+'<td colspan="8"><span>缺失</span> '+esc(r.status||'未取得票数')+'</td></tr>';
+   const t='<th scope="row"><time><span>'+esc(r.slot.slice(5,10))+'</span> <span>'+esc(hm(r.slot))+'</span></time></th>';
+   if(!good(r))return '<tr class="hour-missing">'+t+'<td colspan="3"><span>缺失</span> '+esc(r.status||'未取得票数')+'</td><td class="hour-num" colspan="5"></td></tr>';
    const cells=r.top.map((p,i)=>{
      const c=supporter(p.name);
      return '<td class="hour-pair'+c+'"><b>'+esc(p.name)+'</b><small>'+n(p.votes)+' <em>'+delta(p.delta)+'</em></small></td>'+
@@ -745,7 +747,7 @@ function showHours(){
    return '<tr>'+t+cells+'<td class="hour-gap"><b>'+n(r.gap)+'</b><small>'+delta(r.gapDelta)+'</small></td><td class="hour-num increment">'+delta(r.gapDelta)+'</td></tr>';
  }).join('');
  const head=['整点','第一名','票数','增量','第二名','票数','增量','票差','变化'].map((v,i)=>'<th scope="col" class="'+([2,3,5,6,8].includes(i)?'hour-num':[1,4].includes(i)?'hour-pair':'')+'">'+v+'</th>').join('');
- el('hour-scroll').innerHTML='<table class="hours-table"><thead><tr>'+head+'</tr></thead><tbody>'+(body||'<tr><td colspan="9">等待首次整点采集</td></tr>')+'</tbody></table>';
+ el('hour-scroll').innerHTML='<table class="hours-table"><thead><tr>'+head+'</tr></thead><tbody>'+(body||'<tr><td colspan="4">等待首次整点采集</td><td class="hour-num" colspan="5"></td></tr>')+'</tbody></table>';
  el('hours-pages').innerHTML='<span>北京时间 · '+rows.length+' 条整点记录</span>'+(pages>1?'<div><button data-hour="-1" '+(hourPage?'':'disabled')+'>较新</button> '+(hourPage+1)+' / '+pages+' <button data-hour="1" '+(hourPage+1===pages?'disabled':'')+'>更早</button></div>':'');
 }
 function reportBoard(){
@@ -753,7 +755,9 @@ function reportBoard(){
  if(!history.some(r=>r.slot===reportSlot))reportSlot='';
  const r=history.find(x=>x.slot===reportSlot)||history[0];
  el('report-heading').textContent=r&&hm(r.slot)==='09:00'?'夜间通报 · 00–09 时':'三小时通报';
- el('next-period').textContent=D.nextThree?'下次通报 '+stamp(D.nextThree)+(hm(D.nextThree)==='09:00'?' · 夜间合计 9 小时':''):'';
+ const nextBase=D.nextThree&&groupBase({slot:D.nextThree},'three');
+ const noBase=nextBase&&D.hourly?.some(x=>x.slot===nextBase&&!good(x));
+ el('next-period').textContent=D.nextThree?'下次通报 '+stamp(D.nextThree)+(hm(D.nextThree)==='09:00'?' · 夜间合计 9 小时':'')+(noBase?' · 缺少 '+hm(nextBase)+' 期初票数':''):'';
  picker.innerHTML=history.map((x,i)=>'<option value="'+(i?esc(x.slot):'')+'">'+(i?'':'最近 · ')+esc(reportName(x))+(complete(x)?'':' · 不完整')+'</option>').join('')||'<option value="">等待首个时段结束</option>';
  picker.value=reportSlot;picker.disabled=history.length<2;
  const ready=complete(r);
