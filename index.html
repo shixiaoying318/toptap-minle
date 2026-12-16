@@ -319,36 +319,53 @@ body:has(dialog[open]){overflow:hidden}
  .group-meta{gap:2px 12px;font-size:14px}.group-meta b{font-size:17px}
  .groups summary span{font-size:12px}
 }
-.trend-panel{--edge:#e5e5e5;--fan:#6744c6;--gradient:linear-gradient(90deg,#7052d8,#328ce5);margin:0 0 22px;padding:20px 0 16px;border-block:1px solid var(--edge);font-variant-numeric:tabular-nums}
+.trend-panel{--edge:#e7e8f5;--fan:#6744c6;--gradient:linear-gradient(90deg,#7052d8,#328ce5);font-variant-numeric:tabular-nums;min-width:0}
 .trend-panel button{line-height:1.3}
-.trend-panel :focus-visible{outline:2px solid #333;outline-offset:2px}
-.trend-top,.trend-options,.trend-units,.trend-modes,.trend-key,.trend-paging{display:flex;align-items:center;justify-content:space-between;gap:8px}
-.trend-top h2{font-size:22px;letter-spacing:-.5px}
-.trend-modes{background:#f4f4f4;padding:3px;border-radius:9px;gap:2px}
-.trend-modes button{border-radius:7px;font-size:14px;min-height:32px;padding-inline:16px;color:#666}
-.trend-modes button[aria-pressed=true]{background:white;box-shadow:0 1px 4px #0002;color:#111;font-weight:600}
-.trend-options{margin:9px 0 3px}
-.trend-options select{font-size:14px;min-height:36px}
-.trend-units{gap:22px}
-.trend-units button{min-height:37px;font-size:15px;border-bottom:2px solid transparent;color:#616161}
-.trend-units button[aria-pressed=true]{color:#111;font-weight:650;border-color:#161616}
-.trend-caption,.trend-key,.trend-paging{font-size:13px;line-height:1.55;color:#676767}
-.trend-caption{margin-top:7px}
+.trend-panel :focus-visible{outline:2px solid var(--fan);outline-offset:3px}
+.trend-top,.trend-options,.trend-units,.trend-modes,.trend-key,.trend-paging{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.trend-top{flex-wrap:wrap}
+.trend-top h2{font-size:22px;letter-spacing:-.5px;margin-right:auto}
+.trend-modes{background:#f3f3fc;padding:4px;border-radius:12px;gap:3px}
+.trend-modes button{border-radius:9px;font-size:14px;min-height:34px;padding-inline:20px;color:#62647a}
+.trend-modes button[aria-pressed=true]{background:white;box-shadow:0 1px 5px #534e8424;color:#553cae;font-weight:650}
+#trend-export,#trend-save{display:inline-flex;align-items:center;justify-content:center;gap:7px;padding:0 15px;border-radius:11px;min-height:42px;border:1px solid #dbdcfa;background:linear-gradient(110deg,#f5f1ff,#edf6ff);color:#4e49a3;font-size:14px;font-weight:600;white-space:nowrap}
+#trend-export svg{width:17px;height:17px}
+#trend-export:enabled:hover,#trend-save:hover{border-color:#aba6ec;text-decoration:none}
+.trend-options{margin:20px 0 0;border-bottom:1px solid var(--edge);padding-bottom:12px;gap:8px;flex-wrap:wrap}
+.trend-options select{font-size:14px;min-height:38px;max-width:100%;padding-inline:12px;border-radius:9px;border:1px solid #dedff0;color:#414456;background:white}
+.trend-units{gap:25px}
+.trend-units button{position:relative;min-height:38px;font-size:15px;color:#616278}
+.trend-units button[aria-pressed=true]{color:#553cae;font-weight:650}
+.trend-units button[aria-pressed=true]::after{content:"";position:absolute;inset:auto 0 -13px;height:3px;border-radius:5px;background:var(--gradient)}
+.trend-caption,.trend-key,.trend-paging{font-size:13px;line-height:1.65;color:#696d82}
+.trend-caption{margin-top:14px}
 .trend-caption:empty{display:none}
-#chart-note{grid-column:1/-1}
-#trend-visual{display:grid;grid-template-columns:minmax(0,1fr) minmax(224px,26%);align-items:stretch;gap:24px;margin:12px 0 4px}
+#chart-note,#trend-saved{grid-column:1/-1}
+#trend-saved{display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+#trend-again,#trend-dismiss{color:#5842ac;text-decoration:underline;text-underline-offset:4px;font-size:14px;min-height:32px}
+#trend-preview{width:min(740px,94vw);margin:auto;background:#fff;overflow-y:auto;max-height:90vh;max-height:90dvh;border:0;padding:0;border-radius:18px;color:#212038}
+#trend-preview:not([open]){display:none}
+#trend-preview::backdrop{background:#24223da8}
+#trend-preview.trend-standin{position:fixed;inset:0;z-index:99;box-shadow:0 0 0 100vmax #24223da8}
+.trend-preview-head,.trend-preview-foot{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:12px 20px;position:sticky;background:white;z-index:1}
+.trend-preview-head{top:0;border-bottom:1px solid var(--edge)}
+.trend-preview-head h3{font-size:17px}
+.trend-preview-foot{bottom:0;border-top:1px solid var(--edge);font-size:13px;color:#64667c}
+#trend-image{display:block;width:100%;height:auto;-webkit-touch-callout:default;user-select:auto}
+#trend-visual{display:grid;grid-template-columns:minmax(0,1fr) minmax(258px,28%);align-items:stretch;gap:28px;margin:22px 0 6px}
 #plot{position:relative;min-width:0;height:100%;min-height:314px;touch-action:pan-y pinch-zoom;cursor:crosshair;outline-offset:4px}
 #plot>svg{display:block;position:absolute;inset:0;width:100%;height:100%;overflow:visible}
-#plot text{fill:#606060;font:12px var(--digits)}
+#plot text{fill:#656981;font:12px var(--digits)}
 #trend-tip{position:absolute;z-index:3;pointer-events:none;background:#191919f5;color:white;border-radius:10px;padding:11px 14px;line-height:1.55;font-size:13px;white-space:pre-line;overflow-wrap:anywhere;width:max-content;max-width:min(230px,95%);box-shadow:0 5px 16px #0001}
 #trend-tip b{display:block;font-size:15px}
 #trend-tip small{font-size:12px;color:#ddd}
-.trend-aside{min-width:0;border-left:1px solid var(--edge);padding-left:18px}
-.trend-key{min-height:28px;margin:0 5px 3px}
-#trend-clear{font-size:13px;text-decoration:underline;text-underline-offset:3px;min-height:28px;color:#111}
-#legend{display:grid;gap:1px}
-#legend button{display:grid;grid-template-columns:13px minmax(0,1fr) auto;gap:8px;align-items:center;color:#212121;min-height:28px;padding:3px 6px;font:500 14px/1.25 var(--digits);text-align:left;border-radius:5px}
-#legend button:hover,#legend button[aria-pressed=true]{background:#f2f2f2}
+.trend-aside{min-width:0;border-left:1px solid var(--edge);padding-left:22px}
+.trend-key{min-height:30px;margin:0 6px 6px;gap:4px;flex-wrap:wrap}
+#trend-clear{font-size:13px;text-decoration:underline;text-underline-offset:3px;min-height:28px;color:#54499a}
+#legend{display:grid;gap:2px}
+#legend button{display:grid;grid-template-columns:15px minmax(0,1fr) auto;gap:9px;align-items:center;color:#212121;min-height:32px;padding:6px 7px;font:500 14px/1.35 var(--digits);text-align:left;border-radius:7px}
+#legend button:hover,#legend button[aria-pressed=true]{background:#f1f1f1}
+#legend .support:hover,#legend .support[aria-pressed=true]{background:linear-gradient(105deg,#f4eeff,#ecf5ff)}
 #legend button[aria-pressed=true]{font-weight:700}
 #legend button span{overflow-wrap:anywhere}
 #legend i{height:3px;border-radius:3px;background:var(--stroke)}
@@ -364,7 +381,7 @@ body:has(dialog[open]){overflow:hidden}
 #trend-scroller tr{display:table-row;border:none}
 #trend-scroller :is(th,td){display:table-cell;white-space:nowrap;text-align:right;border:0;border-bottom:1px solid #eee;padding:9px 12px;font:500 14px/1.4 var(--digits);color:#222;min-width:86px}
 #trend-scroller th{position:sticky;z-index:1;background:white}
-#trend-scroller thead th{background:#f7f7f7;top:0;font-weight:600}
+#trend-scroller thead th{background:#f5f6fd;top:0;font-weight:600}
 #trend-scroller th:first-child{left:0;text-align:left;box-shadow:1px 0 #e6e6e6}
 #trend-scroller thead th:first-child{z-index:2}
 #trend-scroller th small{display:block;font-size:12px;color:#666;font-weight:400}
@@ -373,29 +390,34 @@ body:has(dialog[open]){overflow:hidden}
 .trend-paging{margin-top:6px}
 .trend-paging button{font-size:14px;min-height:38px;color:#171717}
 @media(max-width:900px){
- #trend-visual{grid-template-columns:minmax(0,1fr);gap:10px}
+ #trend-visual{grid-template-columns:minmax(0,1fr);gap:18px}
  #plot{height:clamp(232px,45vw,330px);min-height:0}
- .trend-aside{padding:0;border:none}
+ .trend-aside{padding:12px 0 0;border:none;border-top:1px solid var(--edge)}
  #legend{grid-template-columns:repeat(3,minmax(0,1fr));column-gap:15px}
  #legend button{min-height:34px}
 }
 @media(max-width:600px){
- .trend-panel{margin:0 0 14px;padding:14px 0 12px}
- .trend-top h2{font-size:clamp(16px,4.8vw,18px)}
- .trend-modes button{font-size:13px;padding-inline:13px;min-height:34px}
- .trend-units{gap:14px}
+ .trend-top{row-gap:16px}
+ .trend-top h2{font-size:clamp(17px,4.8vw,19px)}
+ #trend-export,#trend-save{padding-inline:12px;font-size:13px;min-height:39px}
+ .trend-modes{width:100%;order:3}
+ .trend-modes button{font-size:14px;padding-inline:13px;min-height:35px;flex:1}
+ .trend-options{margin-top:12px}
+ .trend-units{gap:15px}
  .trend-units button{font-size:14px;min-height:40px}
- .trend-options select{font-size:16px;padding-inline:6px;min-height:39px}
+ .trend-options select{font-size:14px;padding-inline:6px;min-height:39px}
  .trend-caption,.trend-key{font-size:12px}
- #trend-visual{margin-top:9px}
+ #trend-visual{margin-top:17px}
  #plot text{font-size:11px}
  #legend{grid-template-columns:repeat(2,minmax(0,1fr));column-gap:11px}
  #legend button{font-size:13px;grid-template-columns:10px minmax(0,1fr) auto;gap:5px;min-height:36px;padding:3px 2px}
  .trend-key{margin-inline:1px}
+ .trend-preview-head,.trend-preview-foot{padding:10px 14px}
  #trend-scroller :is(th,td){font-size:13px;padding:9px 7px;min-width:73px}
  #trend-scroller th:first-child{white-space:normal;overflow-wrap:anywhere;min-width:94px;max-width:124px}
 }
-@media(max-width:360px){.trend-units{gap:10px}.trend-modes button{padding-inline:10px}.trend-units button,#legend button{font-size:12px}}
+@media(max-width:360px){.trend-units{gap:10px}.trend-modes button{padding-inline:10px}.trend-units button,#legend button,.trend-options select{font-size:12px}.trend-options select{padding-inline:3px}#legend{grid-template-columns:minmax(0,1fr)}#legend button{font-size:14px}}
+
 .heading{align-items:center;gap:14px;margin:7px 0;flex-wrap:wrap}
 .heading h1{font-size:14px;color:var(--muted);font-weight:500;letter-spacing:.6px}
 .jump-report{font-size:14px;white-space:nowrap;text-decoration:underline;text-underline-offset:4px}
@@ -423,21 +445,6 @@ body:has(dialog[open]){overflow:hidden}
 .waiting strong{font-size:16px}
 .waiting p{display:inline-block;margin-right:8px}
 .waiting strong{display:block}
-.trend-panel{padding-top:14px}
-@media(min-width:901px){
- .trend-panel{display:grid;grid-template-columns:1fr auto;column-gap:28px;row-gap:0}
- .trend-top,.trend-options{display:contents}
- .trend-top h2{grid-column:1;grid-row:1;align-self:center}
- .trend-top .trend-modes{grid-column:2;grid-row:1}
- .trend-options .trend-units{grid-column:1;grid-row:1;justify-self:start;margin-left:212px}
- .trend-options select{grid-column:1;grid-row:1;justify-self:end}
- .trend-panel>.trend-caption,#trend-visual,#trend-table{grid-column:1/-1}
-}
-@media(min-width:901px) and (max-height:760px){
- #legend button{min-height:23px;padding-block:2px;font-size:13px}
- #trend-visual{margin-top:6px}
- .trend-panel{padding-block:12px}
-}
 .ticket .tools:empty{display:none}
 .tabs{border-color:#ddd;margin-top:24px}
 @media(max-width:860px){
@@ -554,7 +561,306 @@ body:has(dialog[open]){overflow:hidden}
  .hour-head h1{font-size:17px}
  .bulletin .spread{gap:10px;padding:13px}
 }
+/* Shared by the live board and the self-contained copy. */
+:root{
+ --paper:#f4f6fc;--ink:#222333;--muted:#64697e;--line:#e7eaf4;
+ --violet:#6043bd;--azure:#2868b6;--tint:#f3f1ff;
+ --sugar:linear-gradient(105deg,#7853d1,#508ee0);
+ --action:linear-gradient(110deg,#7049c7,#4e61c8 57%,#3374c6);
+ --pad:clamp(22px,2.5vw,32px);--rhythm:clamp(24px,2.5vw,34px);
+}
+body{
+ background:linear-gradient(180deg,transparent 0%,var(--paper) 100%) top / 100% 415px no-repeat,
+            linear-gradient(116deg,#e8dfff,#e9eeff 52%,#d9f3ff) top / 100% 415px no-repeat,var(--paper);
+}
+.wrap{width:min(1180px,93%);max-width:none}
+.mast{min-height:104px;border:0;position:relative}
+.brand{gap:13px;font:750 clamp(27px,2.5vw,33px)/1.25 'Avenir Next','Segoe UI',sans-serif;letter-spacing:-1.1px;color:#4a359c}
+.brand>span{background:linear-gradient(110deg,#6335b4 2%,#4953bb 58%,#266aba);background-clip:text;-webkit-background-clip:text;color:transparent}
+.sweet{width:68px;height:62px;filter:drop-shadow(0 4px 6px #7256c329)}
+.mast .export{gap:24px}
+.mast .source{color:#48557b;font-size:14px}
+.mast .sheet-link{color:#413d85;background:#ffffffce;border:1px solid #ffffffeb;box-shadow:0 3px 12px #434e9a0d;border-radius:12px;min-height:42px;padding:8px 17px;justify-content:center}
+.mast .sheet-link:hover{background:#fff;color:var(--violet)}
+main{display:flex;flex-direction:column;gap:var(--rhythm)}
+main>*{min-width:0}
+main :is(button,select,a,input,summary):focus-visible,.ticket :is(button,.text):focus-visible{outline:3px solid #8068dc;outline-offset:3px}
+main select{border:1px solid #dce0ef;border-radius:10px;color:#363b52;background-color:#fff}
+#hours,.bulletin,.archive,#trend{
+ margin:0;padding:var(--pad);background:#fff;border:1px solid #e7e9f5;border-radius:22px;
+ box-shadow:0 6px 22px #36478508,0 1px 3px #36478504;
+}
+#hours{padding-bottom:0}
+.hour-head,.report-head{margin:0 0 22px;display:flex;align-items:center;gap:14px}
+.hour-head h1,.report-head h2,#trend .trend-top h2{display:flex;align-items:center;gap:11px;font-size:22px;letter-spacing:-.4px;font-weight:700;line-height:1.36}
+.hour-head h1:before,.report-head h2:before,#trend .trend-top h2:before{content:'';flex:none;width:6px;height:1em;border-radius:9px;background:linear-gradient(#a47aef,#6cb8f6)}
+.report-head h2{margin-right:auto}
+.hour-actions{gap:13px}
+.hour-actions select,.report-head select{min-height:41px;border-color:#dce0ef;padding-inline:12px}
+.hour-actions a{color:#5748a7;font-weight:500;padding:6px 3px}
+#manage-top,#quick-copy{
+ display:inline-flex;align-items:center;justify-content:center;gap:7px;padding:9px 17px;min-height:41px;
+ border-radius:11px;white-space:nowrap;font-size:14px;font-weight:600;line-height:1.4;
+}
+#manage-top{background:var(--tint);color:#5b43ad}
+#manage-top:hover{background:#e9e5ff}
+#manage-top svg,#quick-copy svg{width:17px;height:17px;flex:none}
+#quick-copy,.ticket .btn.primary{color:#fff;background:var(--action);border:0;box-shadow:0 3px 9px #444eb61a}
+#quick-copy:hover,.ticket .btn.primary:hover{background:linear-gradient(110deg,#5936bb,#265db6)}
+#hour-scroll{border:1px solid var(--line);border-radius:14px}
+.hours-table{font-size:16px}
+.hours-table :is(th,td){padding:16px 12px}
+.hours-table tr>:first-child{padding-left:18px}
+.hours-table tr>:last-child{padding-right:18px}
+.hours-table thead{background:linear-gradient(98deg,#f3f0ff,#f3f7ff 72%,#eef8ff)}
+.hours-table thead th{font-weight:600;font-size:13px;color:#555875;background:none;padding-block:14px}
+.hours-table tbody th{font-size:15px;color:#34374c;line-height:1.4}
+.hours-table tbody tr{border-color:var(--line)}
+.hours-table tbody tr:hover{background:#fafbff}
+.hours-table .hour-gap{border-color:var(--line)}
+.hours-table time span:first-child{color:var(--muted);font-weight:400;margin-right:6px}
+.hours-table .hour-pair,.hours-table .hour-num,.group-row:not(.support):not(.group-head),.bulletin .racer:not(.support){color:#242424}
+.hours-table .increment,.hours-table .hour-missing td{color:#686b7b}
+.hours-table td.support,.racer.support :is(.rank,.pair,.value,.end-votes),.group-row.support,.scroll td.support,.scroll td.support small{color:var(--violet);font-weight:650}
+.group-row.support .rail i{background:var(--sugar)}
+.group-row:not(.support) .rail i{background:#252525}
+.hours-table .hour-missing td{font-size:14px}
+.hour-missing td>span{display:inline-block;border-radius:6px;font-size:12px;line-height:1.5;padding:2px 8px;margin-right:10px;color:#626575;background:#f0f1f6}
+.hour-missing button[data-edit-slot]{font-size:13px;font-weight:600;color:var(--violet);padding:4px 10px;margin:-4px 0 -4px 13px;border-radius:7px;background:var(--tint)}
+.hour-missing button[data-edit-slot]:hover{background:#e8e3ff}
+.hours-table .slot-edit{text-align:inherit;color:inherit;font:inherit;text-decoration:underline;text-decoration-color:#c2b8e7;text-underline-offset:4px;padding:4px 0;margin-block:-4px}
+.hours-table .slot-edit:hover,.hours-table .slot-edit:hover span{color:var(--violet);text-decoration-color:var(--violet)}
+.hour-foot,.next-period,.reference-info{color:var(--muted);line-height:1.65}
+.hour-foot{padding:16px 0 19px;min-height:57px;flex-wrap:wrap;gap:6px 12px}
+.hour-foot button{color:var(--violet);background:var(--tint);border-radius:8px;margin-inline:6px}
+.hour-foot button:last-child{margin-right:0}
+.hour-foot button:disabled{color:var(--muted);background:#f5f5fa;opacity:.68}
+.bulletin .spread{padding:0;border:none;border-radius:0;background:none;grid-template-columns:minmax(0,1.4fr) minmax(385px,1fr);gap:clamp(24px,3.2vw,46px)}
+.bulletin .board{gap:22px;padding:10px 0;justify-content:center}
+.bulletin .period-head{color:var(--muted);font-weight:500}
+.bulletin .racer .pair{letter-spacing:-.25px;font-size:clamp(17px,1.5vw,21px)}
+.bulletin .racer .value{font-size:clamp(22px,2.1vw,29px)}
+.bulletin .racer .end-votes{font-size:clamp(16px,1.6vw,21px)}
+.bulletin .distance{padding-top:19px;border-color:var(--line)}
+.bulletin .waiting{display:block;text-align:center;padding:30px 0}
+.bulletin .waiting strong{font-size:18px;font-weight:600;color:#393d55}
+.bulletin .waiting p{margin-top:8px;color:var(--muted)}
+.bulletin .ticket{
+ padding:22px 24px;border:1px solid #e7e6fa;border-radius:17px;gap:18px;
+ background:linear-gradient(125deg,#f7f5ff,#f3f9ff);
+}
+.ticket .text{color:#282b43;line-height:1.8}
+.ticket .tip{color:var(--muted);line-height:1.6}
+.ticket .formats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin-bottom:15px}
+.ticket .formats button{background:transparent;color:#61647e;border:1px solid transparent;min-height:36px;font-size:13px;padding:6px 3px}
+.ticket .formats button[aria-pressed=true]{color:var(--violet);background:#fff;box-shadow:0 2px 7px #5446ac0e;border-color:#e4defa}
+.ticket .formats button:hover{color:var(--violet)}
+.ticket .tools{display:flex;gap:8px;flex-wrap:wrap}
+.ticket .tools:empty{display:none}
+.ticket .btn{color:#454b66;background:#fff;border:1px solid #e0e3f2;border-radius:10px;min-height:42px;flex:1.1;padding:0 10px}
+.ticket .btn[data-act="save"]{flex:.8}
+.ticket .btn:hover{border-color:#bcb1e5;color:#5138a3}
+.next-period{margin-top:20px;padding-top:17px;border-top:1px solid var(--line)}
+dialog .ticket{background:#fff;gap:18px}
+dialog .ticket .formats button[aria-pressed=true]{background:var(--tint)}
+dialog::backdrop{background:#1d245e66}
+.archive{padding-block:0}
+.archive>summary{padding:22px 0;min-height:66px;color:#393d59;font-size:16px}
+.archive>summary:after{display:grid;place-items:center;min-width:31px;height:31px;background:var(--tint);color:var(--violet);border-radius:50%}
+.archive .tabs{gap:28px;margin-bottom:12px;border-color:var(--line)}
+.archive .tabs button{font-weight:500}
+.archive .tabs button[aria-pressed=true]{font-weight:650;color:var(--violet)}
+.archive .tabs button:after{background:var(--sugar);border-radius:8px}
+.archive .group-tools button:not(:disabled):hover,.archive .share:hover,.reference-info .icon:hover{background:var(--tint)}
+.archive .share{color:var(--violet);border-radius:8px}
+.archive .scroll th,.group-head{background:#f6f7fd;border-color:var(--line);color:#595e74}
+.archive .scroll td{border-color:var(--line)}
+.archive .scroll tr:hover{background:#fafbff}
+.reference-info{margin-block:calc(var(--rhythm) * -.43);padding:0 5px;gap:9px;border:0}
+.reference-info .icon{border-color:#e2e4f3;background:white;color:var(--violet)}
+.reference-info .notice{color:var(--muted)}
+footer.flex{padding:22px 4px calc(32px + env(safe-area-inset-bottom,0px));color:var(--muted)}
+#toast{background:#303455}
+@media(max-width:1080px){
+ .wrap{width:calc(100% - 40px)}
+ .hours-table :is(th,td){font-size:14px;padding:15px 8px}
+ .hours-table .hour-pair,.hours-table .hour-missing td{padding-left:10px}
+ .hours-table tr>:first-child{padding-left:14px}
+ .hours-table tr>:last-child{padding-right:14px}
+ .bulletin .spread{grid-template-columns:minmax(0,1fr) minmax(346px,42%);gap:24px}
+ .bulletin .ticket{padding:18px}
+ .ticket .btn{padding-inline:5px}
+}
+@media(max-width:938px){
+ .bulletin .spread{grid-template-columns:minmax(0,1fr);gap:18px}
+ .bulletin .board{padding:0;gap:15px}
+ .bulletin .waiting{display:flex;align-items:center;gap:5px 12px;flex-wrap:wrap;text-align:left;padding:0}
+ .bulletin .waiting strong{font-size:16px}
+ .bulletin .waiting p{margin:0}
+ .bulletin .ticket{padding:20px 24px}
+ .hours-table time span{display:block;white-space:nowrap}
+ .hours-table time span:first-child{font-size:12px;margin:0}
+ .hour-head h1,.report-head h2,#trend .trend-top h2{font-size:20px}
+ .mast{min-height:88px}
+ .sweet{width:55px;height:52px}
+}
+@media(max-width:790px){
+ :root{--rhythm:22px;--pad:18px}
+ .wrap{width:calc(100% - 28px)}
+ .mast{min-height:82px}
+ .brand{font-size:24px;gap:9px;letter-spacing:-.8px}
+ .sweet{width:48px;height:44px}
+ .hour-head,.report-head{gap:12px;margin:0 0 18px}
+ .report-head select{min-width:0}
+ .hour-actions a{display:none}
+ .hour-actions select{max-width:none}
+ .hour-actions{gap:9px}
+ .hours-table :is(th,td),.hours-table .hour-pair,.hours-table .hour-missing td{padding:13px 6px;font-size:14px}
+ .hours-table thead th{font-size:13px}
+ .hours-table tbody th{font-size:14px}
+ .hours-table small{margin-top:3px}
+ .hours-table .hour-num{display:none}
+ .hours-table .hour-gap small{font-weight:400}
+ .hours-table th:first-child{width:18%}
+ .hours-table thead th:nth-child(8){width:20%}
+ .hour-foot{padding:13px 0 15px;min-height:0}
+ .hour-foot button{margin-inline:3px;padding:6px 9px}
+ .next-period{margin-top:16px;padding-top:12px}
+ .reference-info{margin-block:calc(var(--rhythm) * -.3)}
+ .reference-info .meta{width:auto;margin-left:auto}
+ .reference-info .notice{flex:auto}
+ .archive>summary{padding-block:18px}
+ .archive .scroll tbody{background:var(--line)}
+ .archive .scroll tr{padding-block:15px}
+ .archive .scroll .share{background:var(--tint)}
+ .archive .scroll .failed{background:#fafbff;padding-inline:9px}
+}
+@media(max-width:700px){
+ .hour-head,.report-head{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:13px 8px}
+ .hour-actions{display:contents}
+ .hour-head h1,.report-head h2{grid-area:1/1;margin:0}
+ #manage-top,#quick-copy{grid-area:1/2;justify-self:end}
+ #hours-date{grid-area:2/1;width:100%;max-width:175px;min-width:0}
+ .hour-actions a{display:block;grid-area:2/2;justify-self:end;font-size:13px}
+ #report-period{grid-row:2;grid-column:1/-1;width:100%}
+ .hour-head:not(:has(#manage-top:not([hidden]))) #hours-date{grid-area:1/2;width:auto;max-width:129px}
+ .hour-head:not(:has(#manage-top:not([hidden]))) a{display:none}
+ .hour-actions select,.report-head select{font-size:14px;min-height:40px;padding-inline:9px}
+ .hour-head h1,.report-head h2,#trend .trend-top h2{font-size:18px;gap:8px}
+ #manage-top,#quick-copy{font-size:13px;min-height:39px;padding:8px 13px}
+ .bulletin .ticket{padding:17px 16px;gap:15px}
+ .bulletin .racer .pair,.bulletin .racer .end-votes{font-size:16px}
+ .bulletin .racer .value{font-size:20px}
+ .ticket .formats{gap:4px;margin-bottom:12px}
+ .ticket .formats button{min-height:38px}
+ .ticket .tools{gap:6px}
+ .ticket .btn{min-height:42px;font-size:13px;gap:4px;padding-inline:4px}
+ .reference-info .meta{width:100%;margin:0}
+ .reference-info .meta .icon{margin-left:auto}
+}
+@media(max-width:480px){
+ :root{--rhythm:19px;--pad:15px}
+ .wrap{width:calc(100% - 22px)}
+ .mast{min-height:77px}
+ .brand{font-size:clamp(18px,5.5vw,24px);gap:6px}
+ .sweet{width:43px;height:44px}
+ .mast .sheet-link{padding-inline:12px;font-size:13px;min-height:39px}
+ #hours,.bulletin,.archive,#trend{border-radius:17px}
+ #hours,.bulletin,#trend{padding-top:18px}
+ .hour-head,.report-head{margin-bottom:15px}
+ .hour-head h1:before,.report-head h2:before,#trend .trend-top h2:before{width:5px}
+ #hour-scroll{border-radius:11px}
+ .hours-table :is(th,td),.hours-table .hour-pair,.hours-table .hour-missing td{font-size:13px;padding:11px 4px}
+ .hours-table thead th{font-size:12px;padding-block:11px}
+ .hours-table tbody th{font-size:14px}
+ .hours-table tr>:first-child{padding-left:9px}
+ .hours-table tr>:nth-child(8){padding-right:9px}
+ .hours-table th:first-child{width:20%}
+ .hours-table .hour-pair b{font-size:13px;line-height:1.3;display:block;text-wrap:balance}
+ .hours-table .hour-pair small em{display:block}
+ .hour-missing td>span{margin-right:7px;padding-inline:6px}
+ .hour-missing button[data-edit-slot]{margin-left:8px}
+ .hour-foot,.next-period{font-size:12px}
+ .bulletin .period-head,.bulletin .racer{grid-template-columns:18px minmax(0,1fr) minmax(58px,22%) minmax(59px,21%);column-gap:6px}
+ .bulletin .waiting{display:block}
+ .bulletin .waiting p{margin-top:4px}
+ .bulletin .racer .pair,.bulletin .racer .end-votes{font-size:15px}
+ .bulletin .racer .value{font-size:18px}
+ .bulletin .ticket{padding:14px;border-radius:13px}
+ .bulletin .ticket .text{font-size:15px}
+ .ticket .tools .btn svg{width:15px;height:15px}
+ .archive>summary{padding-block:14px;min-height:61px;font-size:15px}
+ .archive .tabs{gap:22px}
+ .archive .cap h2{font-size:16px}
+ .archive .card.groups summary,.archive .group-tools button{font-size:13px}
+ .archive .card.groups summary{gap:7px}
+ .archive .group-tools button{padding-inline:7px}
+ .reference-info{gap:6px;padding-inline:2px}
+ footer.flex{padding-inline:2px}
+}
+@media(max-width:380px){
+ :root{--pad:12px}
+ .wrap{width:calc(100% - 16px)}
+ .brand{gap:4px;letter-spacing:-.6px}
+ .sweet{width:35px;height:39px}
+ .mast .sheet-link{font-size:12px;min-height:37px;padding-inline:9px}
+ .hour-head h1,.report-head h2,#trend .trend-top h2{font-size:16px;gap:6px}
+ .hour-head:not(:has(#manage-top:not([hidden]))) #hours-date{font-size:13px;max-width:115px;padding-inline:4px}
+ #manage-top,#quick-copy{padding-inline:10px}
+ .hours-table .hour-pair b,.hours-table .hour-missing td{font-size:12px}
+ .hours-table .hour-pair small{font-size:13px}
+ .hours-table .hour-gap{overflow-wrap:anywhere}
+ .hours-table tr>:first-child{padding-left:6px}
+ .hours-table tr>:nth-child(8){padding-right:6px}
+ .hours-table .hour-missing td>span{margin-right:6px}
+ .hour-missing button[data-edit-slot]{margin-left:4px;padding-inline:7px;font-size:12px}
+ .bulletin .ticket{padding:12px 10px}
+ .ticket .tools .btn{font-size:12px;gap:2px;padding-inline:4px}
+ .ticket .tools .btn svg{display:none}
+ .bulletin .racer .value{font-size:17px}
+ .bulletin .racer .pair,.bulletin .racer .end-votes{font-size:14px}
+ .bulletin .period-head,.bulletin .racer{column-gap:4px}
+ .bulletin .racer .rank{font-size:12px}
+ .bulletin .ticket .text{font-size:14px}
+ .bulletin .formats button{font-size:12px}
+ .archive .group-tools button{font-size:12px}
+}
+@media(forced-colors:active),print{
+ .brand>span{background:none;color:inherit}
+ .ticket .btn.primary,#quick-copy{background:#fff;color:var(--ink);border:1px solid currentColor}
+}
+
+#top-editor{width:min(94vw,528px);max-height:94dvh;border:none;border-radius:23px;padding:0;margin:auto;background:white;box-shadow:0 20px 68px #311f6526;color:var(--ink);overflow:auto}
+#top-editor::backdrop{background:#17142f5c;backdrop-filter:blur(3px)}
+#edit-form{padding:clamp(17px,4vw,29px);background:linear-gradient(118deg,#f5f1ff,#edf7ff) top/100% 99px no-repeat}
+.edit-title,.edit-actions{display:flex;align-items:center;justify-content:space-between;gap:8px}
+#edit-title{font-size:20px;color:#393255}
+#edit-close{font-size:25px;min-width:34px;color:#595378}
+.edit-hint,#edit-diff,#edit-feedback,#edit-origin{font-size:14px;line-height:1.6;color:#64677f}
+.edit-hint{margin:5px 0 12px}
+.edit-line{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:14px;margin:16px 0}
+.edit-line label{font-size:14px;min-width:0;color:#444865}
+#top-editor :is(select,input){display:block;min-width:0;width:100%;height:45px;font:inherit;font-size:16px;padding:0 10px;border:1px solid #d9d9ee;color:var(--ink);background:white;border-radius:10px;margin-top:7px}
+#top-editor [type=text]{font-variant-numeric:tabular-nums}
+#edit-origin{background:#f4f6ff;padding:10px 14px;border-radius:10px;color:#424276}
+#edit-diff{font-weight:600;color:#5444ac}
+.edit-actions{margin:20px 0 6px;flex-wrap:wrap}
+.edit-actions button{padding:10px 6px;color:var(--violet);font-size:14px;min-height:42px}
+#edit-remove{color:#aa4054}
+#edit-submit{background:var(--action);border-radius:10px;color:white;font-weight:650;padding-inline:19px;margin-left:auto}
+#edit-feedback{white-space:pre-line;display:block}
+#edit-feedback:empty{display:none}
+#edit-feedback.error{color:#a42e44}
+#save-change,#check-relay{font-size:13px;padding:10px 6px;color:var(--violet);text-decoration:underline;text-underline-offset:3px}
+#save-change{font-weight:700}
+#sync-note{padding:10px 16px;background:#f4f5ff;color:#46407c;font-size:14px;margin-bottom:16px;border-radius:12px}
+.manual-label{margin-left:6px;font-size:11px;color:#626885}
+.bulletin .ticket .tools:has(> :last-child:nth-child(2)){display:grid;grid-template-columns:1fr 1fr}
+.bulletin .ticket .tools:empty{display:none}
+@media(max-width:530px){.manual-label{display:block;margin-left:0}.edit-line{gap:8px}.edit-line select{padding-inline:4px!important}#edit-submit{padding-inline:13px}.edit-actions{gap:3px}.edit-actions button{font-size:13px}}
+
 </style>
+
 </head>
 <body>
 <div class="wrap">
@@ -572,7 +878,7 @@ body:has(dialog[open]){overflow:hidden}
  <section id="hours" aria-labelledby="hours-title">
   <div class="hour-head">
    <h1 id="hours-title">前两名 · 整点数据</h1>
-   <div class="hour-actions"><select id="hours-date" aria-label="整点数据日期"></select><a href="#report-heading">时段通报 ↓</a></div>
+   <div class="hour-actions"><select id="hours-date" aria-label="整点数据日期"></select><a href="#report-heading">时段通报 ↓</a><button type="button" id="manage-top" hidden>管理数据</button></div>
   </div>
   <div id="hour-scroll" tabindex="0" aria-label="前两名每小时票数与增量"></div>
   <div id="hours-pages" class="hour-foot"></div>
@@ -580,6 +886,7 @@ body:has(dialog[open]){overflow:hidden}
  <section class="bulletin" aria-labelledby="report-heading">
   <div class="report-head"><h2 id="report-heading">三小时通报</h2>
    <select id="report-period" aria-label="选择已结束的通报时段（北京时间）"></select>
+   <button id="quick-copy" type="button">一键复制通报</button>
   </div>
   <div class="spread"><section class="board" id="board" aria-label="时段增长与票差变化"></section><aside id="share" class="ticket" aria-label="通报"></aside></div>
   <div class="next-period" id="next-period"></div>
@@ -619,6 +926,7 @@ body:has(dialog[open]){overflow:hidden}
    <button id="trend-graph" aria-pressed="true">趋势图</button>
    <button id="trend-grid" aria-pressed="false">表格</button>
   </div>
+  <button type="button" id="trend-export" disabled><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4"/></svg>导出图片</button>
  </div>
  <div class="trend-options">
   <div class="trend-units" role="group" aria-label="统计指标">
@@ -633,6 +941,7 @@ body:has(dialog[open]){overflow:hidden}
   </select>
  </div>
  <p id="chart-note" class="trend-caption"></p>
+ <div id="trend-saved" class="trend-caption" role="status" hidden><span id="trend-result"></span><button type="button" id="trend-again" hidden>预览图片</button></div>
  <div id="trend-visual">
   <div id="plot" tabindex="0" role="group" aria-label="左右键切换时刻，上下键切换组合，退出键收起提示" aria-describedby="chart-note"></div>
   <aside class="trend-aside" aria-label="组合图例">
@@ -648,12 +957,49 @@ body:has(dialog[open]){overflow:hidden}
   </div>
  </div>
  <p class="trend-caption" id="trend-remark"></p>
+ <dialog id="trend-preview" aria-labelledby="trend-preview-title">
+  <div class="trend-preview-head"><h3 id="trend-preview-title">趋势图预览</h3><button id="trend-dismiss" type="button" aria-label="关闭预览">关闭</button></div>
+  <img id="trend-image" alt="所选组合的投票趋势图">
+  <div class="trend-preview-foot"><span>也可长按或右键保存图片</span><a id="trend-save" download>保存 PNG</a></div>
+ </dialog>
 </section>
+
 </main>
-<footer class="flex"><span>数据来自 Thai Update 公开投票页 · 北京时间（UTC+8）</span><span id="footer"></span></footer>
+<footer class="flex"><span>数据来自 Thai Update 公开投票页 · 手动补录单独标记 · 北京时间</span><span id="footer"></span></footer>
 </div>
 <dialog id="modal" aria-label="复制与分享"><div id="sheet" class="ticket"></div></dialog>
 <div id="toast" role="status"></div>
+<dialog id="top-editor" aria-labelledby="edit-title">
+ <form id="edit-form">
+  <div class="edit-title"><h2 id="edit-title">管理前两名</h2><button id="edit-close" type="button" aria-label="关闭管理窗口">×</button></div>
+  <p class="edit-hint">北京时间 · 选取整点或 10 分钟时点</p>
+  <div class="edit-line">
+   <label>日期<input id="edit-day" type="date" required></label>
+   <label>时点<select id="edit-time" required></select></label>
+  </div>
+  <div id="edit-origin"></div>
+  <div class="edit-line">
+   <label>第一名<select id="edit-pair1" required></select></label>
+   <label>累计票数<input id="edit-count1" type="text" inputmode="numeric" maxlength="18" placeholder="输入票数" required autocomplete="off"></label>
+  </div>
+  <div class="edit-line">
+   <label>第二名<select id="edit-pair2" required></select></label>
+   <label>累计票数<input id="edit-count2" type="text" inputmode="numeric" maxlength="18" placeholder="输入票数" required autocomplete="off"></label>
+  </div>
+  <p id="edit-diff" aria-live="polite"></p>
+  <p class="edit-hint">保存后重新计算整点增量和时段通报，保留原始 13 组采集记录。</p>
+  <div class="edit-actions">
+   <button id="edit-remove" type="button">删除</button><button id="edit-restore" type="button">恢复原始记录</button>
+   <button id="edit-submit" type="submit">保存修改</button>
+  </div>
+  <output id="edit-feedback" role="status" aria-live="polite"></output>
+  <button type="button" id="save-change" hidden>下载加密修改单</button>
+  <button type="button" id="check-relay">检测编辑连接</button>
+ </form>
+</dialog>
+<div id="sync-note" hidden role="status"></div>
+
+
 <script>window.HOSTED=true;</script><script src="data.js"></script>
 <script>
 'use strict';
@@ -675,6 +1021,7 @@ const match=(r,k)=>k==='three'&&r.base?stamp(r.base)+' – '+(r.slot.slice(0,10)
 const labelOf=(r,k)=>preview(r)?'非整点试读':k==='three'?'时段通报':k==='hourly'?'整点快照':'票数快照';
 const chrono='北京时间分段为 00–09、09–12、12–15、15–18、18–21、21–24 时。';
 let D={},mode='three',page=0,all=[],shown=[],noteTimer,active=new WeakMap(),paintTimer,reportSlot='';
+let canEdit=false;
 const per=12;
 const latest=k=>D[k]?.[D[k].length-1]||null;
 function message(text){
@@ -737,8 +1084,9 @@ function showHours(){
  const slice=rows.slice(hourPage*limit,(hourPage+1)*limit);
  const delta=x=>Number.isFinite(x)?signed(x):'—';
  const body=slice.map(r=>{
-   const t='<th scope="row"><time><span>'+esc(r.slot.slice(5,10))+'</span> <span>'+esc(hm(r.slot))+'</span></time></th>';
-   if(!good(r))return '<tr class="hour-missing">'+t+'<td colspan="3"><span>缺失</span> '+esc(r.status||'未取得票数')+'</td><td class="hour-num" colspan="5"></td></tr>';
+   const label='<time><span>'+esc(r.slot.slice(5,10))+'</span> <span>'+esc(hm(r.slot))+'</span></time>';
+   const t='<th scope="row">'+(canEdit&&good(r)?'<button type="button" class="slot-edit" title="编辑本时点" data-edit-slot="'+esc(r.slot)+'">'+label+'</button>':label)+(r.status==='手动录入'?'<span class="manual-label">手动</span>':'')+'</th>';
+   if(!good(r))return '<tr class="hour-missing">'+t+'<td colspan="3"><span>缺失</span> '+esc(r.status||'未取得票数')+(canEdit?'<button type="button" data-edit-slot="'+esc(r.slot)+'">补录</button>':'')+'</td><td class="hour-num" colspan="5"></td></tr>';
    const cells=r.top.map((p,i)=>{
      const c=supporter(p.name);
      return '<td class="hour-pair'+c+'"><b>'+esc(p.name)+'</b><small>'+n(p.votes)+' <em>'+delta(p.delta)+'</em></small></td>'+
@@ -773,19 +1121,24 @@ function reportBoard(){
  const hint=!r?'':!ready?good(r)?'缺少 '+stamp(r.base)+' 的期初票数。':'':r.changed?'排名有变，按同一组合计算增量。':'';
  receipt(el('share'),r,'three',false,hint);
  el('share').hidden=!r;
+ el('quick-copy').disabled=!r;
+ el('quick-copy').onclick=()=>r&&copyText(el('share'));
 }
 function receipt(host,r,k,modal,hint=''){
- const available=k==='three'?complete(r):good(r);
+ const available=good(r);
  const close=modal?'<button class="icon" aria-label="关闭" data-close>'+icon('close')+'</button>':'';
- const format=modal?'fan':active.get(host)?.format||'fan';
+ const format=modal||!available?'fan':active.get(host)?.format||'fan';
  const choices=available?'<div class="formats" role="group" aria-label="通报文字样式">'+formats.map(([key,label])=>'<button type="button" data-format="'+key+'" aria-pressed="'+(format===key)+'">'+label+'</button>').join('')+'</div>':'';
  const title=modal?'<div class="flex headingline"><h2>'+esc(labelOf(r,k))+'</h2>'+close+'</div>':'';
  host.innerHTML=title+'<div>'+choices+'<div class="text" tabindex="0" aria-live="polite"></div><p class="tip">'+esc(hint)+'</p></div><div class="tools"></div>';
  active.delete(host);
  host.querySelector('.text').textContent=good(r)?textOf(r,k,format):r?.copy||'尚无可分享的时段通报。';
- if(available){
+ if(r&&(available||k==='three')){
    active.set(host,{r,k,format});
-   host.querySelector('.tools').innerHTML=[['copy',k==='three'?'复制通报':'复制文字'],['image','复制图片'],['save','存图']].map(([a,t])=>'<button class="btn '+(a==='copy'?'primary':'')+'" data-act="'+a+'" title="'+(a==='save'?'保存 PNG 分享图':t)+'">'+icon(a)+t+'</button>').join('');
+   const actions=[];
+   if(modal||k!=='three')actions.push(['copy',k==='three'?'一键复制通报':'复制文字']);
+   if(available)actions.push(['image','复制图片'],['save','存图']);
+   host.querySelector('.tools').innerHTML=actions.map(([a,t])=>'<button class="btn '+(a==='copy'?'primary':'')+'" data-act="'+a+'" title="'+(a==='save'?'保存 PNG 分享图':t)+'">'+icon(a)+t+'</button>').join('');
  }
 }
 let pinned=null,groupRows=[],groupIndex=new Map(),groupCursor=-1;
@@ -877,12 +1230,12 @@ function table(){
  page=Math.min(Math.max(0,np-1),page);shown=rows.slice(page*per,(page+1)*per);
  const head=['时间（北京）','第一名','票数 / 增量','第二名','票数 / 增量','票差 / 变化',mode==='three'?'通报':'快照'];
  const data=shown.map((r,j)=>{
-  let tag=preview(r)?'试读':r.changed?'名次有变动':partial(r)?'基数缺失':'';
+  let tag=preview(r)?'试读':r.status==='手动录入'?'手动录入':r.changed?'名次有变动':partial(r)?'基数缺失':'';
   const stampText=esc(match(r,mode)),jump=groupIndex.has(r.slot)?'<button class="group-jump" title="查看该时点全部 13 组" data-point="'+esc(r.slot)+'">'+stampText+'</button>':stampText;
   const time='<td title="'+esc(r.at?'实际读取 '+r.at:'未读取')+'">'+jump+(good(r)&&tag?'<small>'+tag+'</small>':'')+'</td>';
-  if(!good(r))return '<tr class="failed">'+time+'<td colspan="5"><span class="tag bad">'+esc(r.status||'数据缺失')+'</span></td><td>—</td></tr>';
+  if(!good(r))return '<tr class="failed">'+time+'<td colspan="5"><span class="tag bad">'+esc(r.status||'数据缺失')+'</span></td><td>'+(mode==='three'?'<button class="share" data-row="'+j+'">通报</button>':'—')+'</td></tr>';
   const cells=r.top.map((p,i)=>'<td class="'+(i?'two two-cell':'one')+supporter(p.name)+'"><strong>'+esc(p.name)+'</strong>'+(r.gap===0?'<small>并列第一</small>':p.prevRank&&p.prevRank!==i+1?'<small>前期第 '+n(p.prevRank)+' 名</small>':'')+'</td><td class="'+supporter(p.name).trim()+'">'+n(p.votes)+'<small>'+signed(p.delta)+'</small></td>').join('');
-  const share=mode==='three'&&!complete(r)?'—':'<button class="share" data-row="'+j+'">'+(mode==='three'?icon('send')+'通报':'看快照')+'</button>';
+  const share='<button class="share" data-row="'+j+'">'+(mode==='three'?icon('send')+'通报':'看快照')+'</button>';
   return '<tr>'+time+cells+'<td><strong>'+n(r.gap)+'</strong><small class="'+(r.gapDelta>0?'up':'down')+'">'+chg(r.gapDelta)+'</small></td><td>'+share+'</td></tr>';
  }).join('');
  el('scroll').innerHTML=rows.length?'<table><thead><tr>'+head.map(h=>'<th>'+h+'</th>').join('')+'</tr></thead><tbody>'+data+'</tbody></table>':emptiness();
@@ -890,6 +1243,129 @@ function table(){
  el('pages').hidden=!rows.length;
 }
 const trendState={table:false,votes:false,selected:new Set(),page:0,range:null};
+// Draw directly from the same observations and scale as the interactive SVG.
+// Fixed coordinates keep labels readable even if the page is only 320 px wide.
+function trendPoster({valid,rows,lines,metric,format,value,floor,ceil,step}){
+ const first=valid[0],last=valid.at(-1);
+ if(!first||!lines.length)throw Error('缺少完整票数');
+ const width=1080,cols=lines.length>1?2:1,legendRows=Math.ceil(lines.length/cols);
+ const legendY=828,height=legendY+legendRows*60+135,cv=document.createElement('canvas');
+ cv.width=width*2;cv.height=height*2;
+ const ctx=cv.getContext('2d');
+ ctx.scale(2,2);
+ const gradient=(x1,x2,a='#7950d6',b='#2c88df')=>{
+   const g=ctx.createLinearGradient(x1,0,x2,0);g.addColorStop(0,a);g.addColorStop(1,b);return g;
+ };
+ const ink='#222239',quiet='#656981';
+ function word(text,x,y,size,fill=ink,weight=500,align='left',maxWidth=960){
+   ctx.fillStyle=fill;ctx.font=weight+' '+size+'px "Segoe UI","PingFang SC","Microsoft YaHei","Hiragino Sans GB",sans-serif';
+   ctx.textAlign=align;ctx.textBaseline='middle';ctx.fillText(text,x,y,maxWidth);
+ }
+ function line(x1,y1,x2,y2,color,w=2){
+   ctx.beginPath();ctx.moveTo(x1,y1);ctx.lineTo(x2,y2);ctx.strokeStyle=color;ctx.lineWidth=w;ctx.stroke();
+ }
+ function candy(){
+   ctx.save();ctx.translate(97,65);ctx.rotate(-.36);
+   ctx.fillStyle=gradient(-39,39);ctx.beginPath();ctx.moveTo(-39,-14);
+   ctx.lineTo(39,14);ctx.lineTo(39,-14);ctx.lineTo(-39,14);ctx.closePath();ctx.fill();
+   ctx.beginPath();ctx.arc(0,0,22,0,Math.PI*2);ctx.fill();ctx.strokeStyle='white';ctx.lineWidth=2.5;ctx.stroke();ctx.clip();
+   for(let i=-32;i<33;i+=15)line(i-7,24,i+7,-24,'#ffffff94',6);
+   ctx.restore();
+ }
+ ctx.fillStyle='#fff';ctx.fillRect(0,0,width,height);
+ ctx.fillStyle=gradient(0,width,'#f2ecff','#e9f5ff');ctx.fillRect(0,0,width,246);
+ ctx.fillStyle=gradient(0,width);ctx.fillRect(0,0,width,8);
+ candy();word('Toptap-Minlee',153,64,40,gradient(153,432),700);
+ word('THAI UPDATE',1020,64,23,quiet,600,'right');
+ word(metric+'走势',60,139,48,ink,700);
+ word(lines.length+' 组   ·   '+valid.length+' 个完整时点',1020,143,26,quiet,500,'right');
+ const from=rows[0].slot,to=rows.at(-1).slot;
+ const interval=from.slice(0,16).replaceAll('-','.')+(from===to?'':' — '+(from.slice(0,10)===to.slice(0,10)?hm(to):stamp(to).replace('-','.')));
+ word(interval+'  ·  北京时间',60,204,26,quiet);
+ const start=ms(first.slot),span=ms(last.slot)-start;
+ const left=Math.max(114,Math.max(n(floor).length,n(ceil).length)*15+70),right=998,top=295,bottom=654;
+ const x=valid.map(r=>span?left+(ms(r.slot)-start)/span*(right-left):(left+right)/2);
+ const y=v=>bottom-(v-floor)/(ceil-floor)*(bottom-top);
+ const gap=valid.map((r,j)=>j>0&&ms(r.slot)-ms(valid[j-1].slot)>600000);
+ ctx.lineCap=ctx.lineJoin='round';
+ for(let v=floor;v<=ceil;v+=step){
+   const yy=y(v);
+   line(left,yy,right,yy,v===0?'#cfd2e4':'#e9eaf2');
+   word(n(v),left-22,yy,23,quiet,500,'right',left-46);
+ }
+ const dates=first.slot.slice(0,10)!==last.slot.slice(0,10);
+ const spacing=dates?166:102;
+ let prior=-Infinity;
+ valid.forEach((r,j)=>{
+   const tail=j===valid.length-1;
+   if(j&&!tail&&(x[j]-prior<spacing||right-x[j]<spacing*1.35))return;
+   word(dates?stamp(r.slot):hm(r.slot),x[j],bottom+41,22,quiet,500,!span?'center':!j?'left':tail?'right':'center');
+   // A start-aligned first tick occupies more space to its right than a centered one.
+   prior=x[j]+(!j?spacing*.46:0);
+ });
+ for(const s of [...lines].reverse().sort((a,b)=>Number(a.fan)-Number(b.fan))){
+   const stroke=s.fan?gradient(left,right):s.color;
+   const heavy=s.fan||lines.length===1;
+   ctx.strokeStyle=stroke;ctx.lineWidth=heavy?6:3;ctx.beginPath();
+   valid.forEach((r,j)=>{const yy=y(value(r,s.i));j?ctx.lineTo(x[j],yy):ctx.moveTo(x[j],yy)});
+   ctx.stroke();
+   valid.forEach((r,j)=>{
+     if(valid.length>25&&j&&j!==valid.length-1&&!gap[j]&&!gap[j+1])return;
+     ctx.beginPath();ctx.arc(x[j],y(value(r,s.i)),heavy?7.5:5,0,Math.PI*2);
+     ctx.fillStyle=stroke;ctx.fill();ctx.strokeStyle='#fff';ctx.lineWidth=2;ctx.stroke();
+   });
+ }
+ line(60,747,1020,747,'#e6e7f1');
+ word(metric+'（票）',60,787,25,ink,600);
+ word('截至 '+stamp(last.slot),1020,787,24,quiet,500,'right');
+ const colWidth=cols===2?450:960;
+ lines.forEach((s,i)=>{
+   const xx=60+(i%cols)*510,yy=legendY+Math.floor(i/cols)*60+24;
+   const color=s.fan?'#6045b8':'#222';
+   line(xx+4,yy,xx+36,yy,s.fan?gradient(xx,xx+36):s.color,7);
+   word(s.name,xx+53,yy,27,color,s.fan?700:500,'left',colWidth-222);
+   word(format(value(last,s.i)),xx+colWidth,yy,28,color,600,'right',155);
+ });
+ line(60,height-107,1020,height-107,'#e6e7f1');
+ const missing=Math.max(0,Math.round((ms(to)-ms(from))/600000)+1-valid.length);
+ const origin=metric==='累计增量'?'增量基准 ':'首个完整时点 ';
+ word(origin+stamp(first.slot)+(missing?'   ·   '+missing+' 个时点缺少完整票数':''),60,height-70,23,quiet);
+ word(!span?'仅有一个完整时点，暂无连续走势。':missing?'线段只连接已有数据，缺失时点未作估算。':'每 10 分钟记录一次，图中时间均为北京时间。',60,height-32,21,quiet);
+ return cv;
+}
+
+function exportTrend(model){
+ const save=el('trend-save'),preview=el('trend-preview'),img=el('trend-image');
+ const result=el('trend-result'),again=el('trend-again');
+ el('trend-saved').hidden=false;
+ again.hidden=true;
+ try{
+   const canvas=trendPoster(model),url=canvas.toDataURL('image/png');
+   if(!url.startsWith('data:image/png'))throw Error('无法导出');
+   const date=r=>r.slot.replace(/\D/g,'').slice(0,12);
+   const name='Toptap-Minlee_'+model.metric+'_'+date(model.rows[0])+'_'+date(model.rows.at(-1))+'.png';
+   img.src=save.href=url;save.download=name;
+   img.alt=model.lines.length+' 组'+model.metric+'走势，截至 '+stamp(model.valid.at(-1).slot);
+   const open=()=>{
+     if(preview.open)return;
+     if(typeof preview.showModal==='function')preview.showModal();
+     else {preview.classList.add('trend-standin');preview.setAttribute('open','')}
+     preview.scrollTop=0;
+     el('trend-dismiss').focus();
+   };
+   el('trend-dismiss').onclick=()=>{
+     if(typeof preview.close==='function')preview.close();
+     else preview.removeAttribute('open');
+   };
+   again.hidden=false;again.onclick=open;
+   result.textContent='高清 PNG 已生成。';
+   if(window.matchMedia?.('(pointer: coarse)').matches||!('download' in document.createElement('a')))open();
+   else {try{save.click()}catch{open()}}
+ }catch{
+   result.textContent='未能生成图片，请使用浏览器打开后重试。';
+ }
+}
+
 function plot(){
  const state=trendState,host=el('plot'),range=el('range'),hours=Number(range.value||24);
  if(state.range!==hours){state.range=hours;state.page=0}
@@ -907,11 +1383,18 @@ function plot(){
  el('trend-visual').hidden=state.table||!first;
  el('trend-table').hidden=!state.table||!rows.length;
  el('trend-remark').textContent='';
+ const exportButton=el('trend-export');
+ exportButton.disabled=!first||state.table;
+ exportButton.hidden=state.table;
+ exportButton.title=first?'导出所选组合和时间范围的 PNG 图片':'没有完整的 13 组票数，暂时无法导出';
+ exportButton.onclick=null;
+ const exportId=[D.generated,first?.slot,last?.slot,rows.at(-1)?.slot,metric,state.table,hours,...state.selected].join('|');
+ if(state.exportId!==exportId){state.exportId=exportId;el('trend-saved').hidden=true;el('trend-again').onclick=null}
  const reset=()=>{host.onpointermove=host.onpointerdown=host.onpointerleave=host.onkeydown=host.onblur=host.onpointercancel=null};
  reset();
  if(!first){
    host.innerHTML=el('legend').innerHTML='';
-   el('chart-note').textContent=rows.length?'该范围缺少完整票数。':'这个时间范围暂无正式记录。';
+   el('chart-note').textContent=rows.length?'该范围缺少完整的 13 组票数，暂时无法绘图或导出。':'这个时间范围暂无正式记录。';
    if(!state.table||!rows.length)return;
  }
  const diff=(r,i)=>r.votes[i]-first.votes[i];
@@ -967,6 +1450,7 @@ function plot(){
  const rough=Math.max(1,(max-min)/4),unit=10**Math.floor(Math.log10(rough));
  const step=Math.ceil([1,1.5,2,2.5,3,4,5,6,8,10].find(k=>k*unit>=rough)*unit);
  const floor=Math.floor(min/step)*step,ceil=Math.max(floor+step,Math.ceil(max/step)*step);
+ exportButton.onclick=()=>exportTrend({valid,rows,lines,metric,format,value,floor,ceil,step});
  const left=Math.max(31,Math.max(n(ceil).length,n(floor).length)*7+11),right=w-12,top=15,bottom=h-32;
  const X=t=>span?left+(t-start)*(right-left)/span:(left+right)/2;
  const Y=v=>bottom-(v-floor)/(ceil-floor)*(bottom-top);
@@ -1043,8 +1527,9 @@ function plot(){
    else if(e.key!=='Enter'&&e.key!==' ')return;
    e.preventDefault();show(pos,key);
  };
- el('trend-remark').textContent=gap.some(Boolean)?'仅连接实测点。':'';
+ el('trend-remark').textContent=!span?'仅有一个完整时点，暂无连续走势。':gap.some(Boolean)?'线段只连接已有数据，缺失时点未作估算。':'';
 }
+
 function poster(r,k){
  const cv=document.createElement('canvas'),ctx=cv.getContext('2d');
  cv.width=1080;cv.height=1190;
@@ -1115,7 +1600,7 @@ async function action(b){
  const link=document.createElement('a');link.href=cv.toDataURL('image/png');link.download='ThaiUpdate_'+labelOf(r,k)+'_'+r.slot.replace(/\D/g,'').slice(0,12)+'.png';host.append(link);link.click();link.remove();
 }
 function render(){
- D=window.POLL||{};showHours();board();period();plot();
+ D=window.POLL||{};showHours();board();period();plot();window.checkManualSync?.();
 }
 let refreshing=false;
 function reload(manual=false){
@@ -1137,7 +1622,7 @@ document.addEventListener('click',e=>{
  if(d.point){groupShow(d.point);el('groups').open=true;el('groups').scrollIntoView({block:'start'})}
  if(d.csv!==undefined)saveGroups();
  if(d.page){page+=Number(d.page);table();el('table-title').scrollIntoView({block:'start'})}
- if(d.row!==undefined){const r=shown[Number(d.row)];if(good(r)){receipt(el('sheet'),r,mode,true);el('modal').showModal()}}
+ if(d.row!==undefined){const r=shown[Number(d.row)];if(good(r)||(r&&mode==='three')){receipt(el('sheet'),r,mode,true);el('modal').showModal()}}
  if(d.act)action(b).catch(()=>message('操作失败，请重试或直接选择通报文字'));
  if(d.reload!==undefined)reload(true);
  if(d.close!==undefined)el('modal').close();
@@ -1150,6 +1635,264 @@ if(window.HOSTED&&el('copy-link'))el('copy-link').addEventListener('click',copyL
 el('range').onchange=plot;
 el('report-period').onchange=e=>{reportSlot=e.target.value;reportBoard()};
 window.addEventListener('resize',()=>{clearTimeout(paintTimer);paintTimer=setTimeout(plot,120)});
+if(window.HOSTED && location.hash.startsWith('#edit=')){
+async function openEditChannel(secret) {
+  const crypto=globalThis.crypto;
+  const encoder=new TextEncoder();
+  const decoder=new TextDecoder('utf-8',{fatal:true});
+  const context='Toptap-Minlee/manual-edit/v1';
+  const aad=encoder.encode(context);
+  const fail=(ok,message='无效的编辑消息。')=>{if(!ok)throw new Error(message)};
+  const b64=bytes=>btoa(String.fromCharCode(...bytes)).replaceAll('+','-').replaceAll('/','_').replace(/=+$/,'');
+  function decode(s){
+    fail(typeof s==='string'&&/^[a-zA-Z0-9_-]+$/.test(s)&&s.length%4!==1);
+    const bytes=Uint8Array.from(atob(s.replaceAll('-','+').replaceAll('_','/')),c=>c.charCodeAt(0));
+    fail(b64(bytes)===s);
+    return bytes;
+  }
+  function concat(a,b){
+    const buf=new Uint8Array(a.length+b.length);
+    buf.set(a);
+    buf.set(b,a.length);
+    return buf;
+  }
+  fail(typeof secret==='string'&&secret.length===43,'编辑密钥格式不正确。');
+  const seed=decode(secret);
+  fail(seed.length===32,'编辑密钥格式不正确。');
+  const derive=async purpose=>new Uint8Array(await crypto.subtle.digest('SHA-256',
+    concat(encoder.encode(context+'/'+purpose+'\0'),seed)));
+  const hex=bytes=>Array.from(bytes,b=>b.toString(16).padStart(2,'0')).join('');
+  const topic='tm-'+hex(await derive('topic')).slice(0,32);
+  const fingerprint=hex(await derive('fingerprint'));
+  const key=await crypto.subtle.importKey('raw',await derive('aes-256-gcm'),'AES-GCM',false,['encrypt','decrypt']);
+  seed.fill(0);
+  const params=iv=>({name:'AES-GCM',iv,additionalData:aad,tagLength:128});
+  const maxBytes=1024;
+  const object=o=>o!==null&&typeof o==='object'&&[Object.prototype,null].includes(Object.getPrototypeOf(o));
+  const exact=(o,keys)=>object(o)&&Reflect.ownKeys(o).length===keys.length&&keys.every(k=>Object.hasOwn(o,k));
+  const uuid=s=>typeof s==='string'&&/^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/.test(s);
+  const pair=row=>Array.isArray(row)&&row.length===2&&Reflect.ownKeys(row).length===3&&Object.hasOwn(row,0)&&Object.hasOwn(row,1);
+  function epoch(s){
+    fail(typeof s==='string'&&/^\d{4}-\d{2}-\d{2} (?:[01]\d|2[0-3]):[0-5]0:00$/.test(s),'请选择北京时间的十分钟采集点。');
+    const ms=Date.parse(s.replace(' ','T')+'+08:00');
+    fail(Number.isSafeInteger(ms)&&new Date(ms+28800000).toISOString().slice(0,19).replace('T',' ')===s,'时点日期无效。');
+    return ms;
+  }
+  function validate(op,allowProbe=false){
+    if(allowProbe&&exact(op,['kind','nonce'])&&op.kind==='probe'&&uuid(op.nonce))return;
+    fail(exact(op,['slot','change','prev','id','time']));
+    const {slot,change,prev,id,time}=op;
+    fail(uuid(id)&&(prev==='0'||uuid(prev))&&id!==prev&&Number.isSafeInteger(time)&&time>0);
+    const stamp=epoch(slot);
+    if(change!==null&&change!=='restore'){
+      fail(pair(change)&&change.every(row=>pair(row)&&Number.isInteger(row[0])&&row[0]>=0&&row[0]<13&&
+        Number.isSafeInteger(row[1])&&row[1]>=0),'仅可填写两组非负整数票数。');
+      fail(change[0][0]!==change[1][0],'前两名不能是同一组。');
+      fail(change[0][1]>=change[1][1],'第一名票数不能低于第二名。');
+    }
+    return stamp;
+  }
+  async function seal(message){
+    validate(message,true);
+    const raw=encoder.encode(JSON.stringify(message));
+    fail(raw.length<=maxBytes);
+    const iv=crypto.getRandomValues(new Uint8Array(12));
+    const ciphertext=await crypto.subtle.encrypt(params(iv),key,raw);
+    return 'tm1.'+b64(concat(iv,new Uint8Array(ciphertext)));
+  }
+  async function open(text){
+    try{
+      fail(typeof text==='string'&&text.length<=4+Math.ceil((maxBytes+28)*4/3)&&text.startsWith('tm1.'));
+      const bytes=decode(text.slice(4));
+      fail(bytes.length>28&&bytes.length<=maxBytes+28);
+      const raw=await crypto.subtle.decrypt(params(bytes.subarray(0,12)),key,bytes.subarray(12));
+      const json=decoder.decode(raw), message=JSON.parse(json);
+      fail(JSON.stringify(message)===json);
+      validate(message,true);
+      return message;
+    }catch{throw new Error('编辑消息无效或未通过完整性校验。')}
+  }
+  function apply(base,manual,op,now=Date.now()){
+    const stamp=validate(op);
+    const {slot,change,prev,id,time}=op;
+    fail(Number.isSafeInteger(now)&&stamp>=epoch(base?.start)&&stamp<=epoch(base?.end)&&stamp<=now&&stamp<=time,
+      '只能修改投票周期内已经到达的采集点。');
+    fail(time>=now-43200000&&time<=now+60000,'编辑已过期或设备时间不一致。');
+    fail(object(manual?.edits)&&object(manual?.versions),'编辑记录格式错误。');
+    fail(!Object.values(manual.versions).includes(id),'这条编辑已处理。');
+    const current=Object.hasOwn(manual.versions,slot)?manual.versions[slot]:'0';
+    fail(prev===current,'此时点已在其他设备修改，请刷新后重试。');
+    const edits={...manual.edits};
+    if(change==='restore')delete edits[slot];
+    else edits[slot]=change===null?null:change.map(([group,count])=>[group,count]);
+    return {edits,versions:{...manual.versions,[slot]:id}};
+  }
+  return {topic,fingerprint,seal,open,apply};
+}
+// Only the private fragment activates the editor. The public share action strips all fragments.
+(async()=>{
+ const launch=location.hash.slice(6);
+ history.replaceState(null,'',location.pathname);
+ const banner=el('sync-note'),modal=el('top-editor'),form=el('edit-form');
+ const tell=(s,bad=false)=>{el('edit-feedback').textContent=s;el('edit-feedback').className=bad?'error':''};
+ const announce=s=>{banner.textContent=s;banner.hidden=!s};
+ el('hours').prepend(banner);
+ let channel;
+ try{
+   channel=await openEditChannel(launch);
+   if(channel.fingerprint!==window.POLL?.editorCheck)throw Error();
+ }catch{return announce('编辑链接无效或已更新。当前为只读模式。')}
+ canEdit=true;
+ el('manage-top').hidden=false;
+ showHours();
+ const endpoint='https://ntfy.sh/',day=el('edit-day'),clock=el('edit-time');
+ const first=el('edit-pair1'),second=el('edit-pair2'),a=el('edit-count1'),b=el('edit-count2');
+ const pending=new Map(),file=el('save-change');
+ const slot=()=>day.value+' '+clock.value+':00';
+ const beijing=t=>new Date(t+28800000).toISOString().slice(0,19).replace('T',' ');
+ const lastTime=()=>Math.min(ms(D.end),Math.floor(Date.now()/600000)*600000);
+ const known=s=>D.detail.find(r=>r.slot===s);
+ const activeVersion=s=>pending.get(s)?.op.id||D.revisions?.[s]||'0';
+ const prefix='tm-board-pending-v1:';
+ let loaded='',held='',busy=false,backup;
+ function setBusy(flag){
+   busy=flag;
+   for(const item of form.querySelectorAll('input,select,button:not(#edit-close)'))item.disabled=flag;
+ }
+ function saveBackup(data,op){
+   backup={data,op};file.hidden=false;
+ }
+ file.onclick=()=>{
+   if(!backup)return;
+   const link=document.createElement('a');
+   link.href=URL.createObjectURL(new Blob([backup.data],{type:'application/octet-stream'}));
+   link.download='TM-'+backup.op.time+'-'+backup.op.id+'.tm1';link.click();
+   setTimeout(()=>URL.revokeObjectURL(link.href),2000);
+ };
+ const localKey=op=>prefix+op.slot;
+ function remember(item){
+   pending.set(item.op.slot,item);
+   try{sessionStorage.setItem(localKey(item.op),item.data)}catch{}
+ }
+ function progress(){
+   let synced=0,conflicts=0;
+   for(const [s,item] of pending){
+     const v=D.revisions?.[s]||'0';
+     if(v===item.op.id){
+       pending.delete(s);synced++;
+       try{sessionStorage.removeItem(localKey(item.op))}catch{}
+       if(loaded===s&&modal.open)tell('已在公开榜单核对到本次修改。');
+     }else if(v!==item.base&&v!==item.op.prev){
+       conflicts++;
+     }
+   }
+   if(conflicts)announce('同一时点有其他设备提交的版本，请重新打开编辑链接核对。');
+   else if(pending.size)announce('编辑模式 · '+pending.size+' 个时点待同步，表格仍显示已发布的票数。');
+   else announce(synced?'编辑模式 · 修改已同步至公开榜单':'编辑模式 · 请勿公开编辑链接，分享榜单请用上方复制按钮');
+ }
+ day.min=D.start.slice(0,10);
+ first.innerHTML=second.innerHTML=D.groups.names.map((name,i)=>'<option value="'+i+'">'+esc(name)+'</option>').join('');
+ const readCount=x=>{const s=x.value.trim();if(!/^(?:\d+|\d{1,3}(?:,\d{3})+)$/.test(s))return NaN;return Number(s.replaceAll(',',''))};
+ function gap(){
+   const x=readCount(a),y=readCount(b);
+   el('edit-diff').textContent=Number.isSafeInteger(x)&&Number.isSafeInteger(y)?(x<y?'第一名票数不能少于第二名':'票差 '+n(x-y)+' 票'):'';
+ }
+ function loadPoint(){
+   loaded=slot();held=activeVersion(loaded);
+   const row=known(loaded),wait=pending.get(loaded);
+   const raw=D.groups.rows.find(x=>x.slot===loaded);
+   const original=groupGood(raw)?raw.votes.map((v,i)=>[i,v]).sort((x,y)=>y[1]-x[1]).slice(0,2):null;
+   const values=wait?(wait.op.change==='restore'?original:wait.op.change):good(row)?row.top.map(p=>[D.groups.names.indexOf(p.name),p.votes]):null;
+   const fallback=D.detail.findLast(x=>good(x)&&x.slot<=loaded)?.top;
+   const fill=(i,select,count)=>{
+     select.value=String(values?.[i]?.[0]??(fallback?D.groups.names.indexOf(fallback[i].name):i));
+     count.value=String(values?.[i]?.[1]??'');
+   };
+   fill(0,first,a);fill(1,second,b);
+   el('edit-origin').textContent=wait?'待同步 · 下方显示已提交内容':(row?.status||'尚无记录')+(good(row)?' · '+row.top.map(p=>p.name+' '+n(p.votes)).join(' / '):' · 可补录两组票数');
+   el('edit-remove').hidden=!values;
+   el('edit-restore').hidden=!(wait||row?.status?.startsWith('手动'));
+   el('edit-submit').textContent=values?'保存修改':'新增记录';
+   file.hidden=true;backup=null;
+   if(wait)saveBackup(wait.data,wait.op);
+   tell(wait?'尚未收到 Git 同步确认。':'');gap();
+ }
+ function times(at){
+   let html='';
+   for(let i=0;i<144;i++){
+     const hh=String(Math.floor(i/6)).padStart(2,'0')+':'+(i%6)+'0';
+     const time=day.value+' '+hh+':00';
+     if(time>=D.start&&ms(time)<=lastTime())html='<option value="'+hh+'">'+hh+'</option>'+html;
+   }
+   clock.innerHTML=html;if(at&&html.includes('"'+at+'"'))clock.value=at;
+   if(html)loadPoint();else tell('请选择采集区间内的日期。',true);
+ }
+ function edit(s){
+   if(busy){if(!modal.open)modal.showModal();return}
+   day.max=beijing(lastTime()).slice(0,10);
+   day.value=s.slice(0,10);times(hm(s));modal.showModal();
+ }
+ el('manage-top').onclick=()=>edit(D.hourly.at(-1)?.slot||beijing(lastTime()));
+ el('hour-scroll').addEventListener('click',ev=>{
+   const btn=ev.target.closest('button[data-edit-slot]');if(btn)edit(btn.dataset.editSlot);
+ });
+ day.onchange=()=>times(clock.value);clock.onchange=loadPoint;
+ a.oninput=b.oninput=gap;
+ el('edit-close').onclick=()=>modal.close();
+ async function exchange(text,probe){
+   const opts={redirect:'error',referrerPolicy:'no-referrer',credentials:'omit',cache:'no-store'};
+   const r=await fetch(endpoint,{...opts,signal:AbortSignal.timeout(12000),method:'POST',headers:{'Content-Type':'text/plain;charset=UTF-8'},
+    body:JSON.stringify({topic:channel.topic,title:probe?'Toptap-Minlee edit connection check':'Toptap-Minlee encrypted update',message:text})});
+   if(!r.ok)throw Error('中转服务返回 '+r.status);
+   const ack=await r.json();
+   if(ack.event!=='message'||ack.topic!==channel.topic||ack.message!==text||!ack.id)throw Error('没有收到有效回执');
+   const q=await fetch(endpoint+channel.topic+'/json?poll=1&id='+encodeURIComponent(ack.id),{...opts,signal:AbortSignal.timeout(9000)});
+   if(!q.ok||!(await q.text()).split('\n').some(s=>{try{const v=JSON.parse(s);return v.id===ack.id&&v.message===text}catch{return false}}))throw Error('未能回读本次提交');
+ }
+ async function send(change){
+   if(busy)return;
+   if(!day.value||!clock.value||loaded!==slot())return tell('请先选择有效日期和时点。',true);
+   if(held!==activeVersion(loaded))return tell('此记录已变化，请重新选择时间核对。',true);
+   const op={slot:loaded,change,prev:held,id:crypto.randomUUID(),time:Date.now()};
+   try{channel.apply(D,{edits:{},versions:{[loaded]:held}},op)}catch(e){return tell(e.message,true)}
+   if(change===null&&!confirm('确定删除 '+stamp(loaded)+' 的前两名记录？相关增量将显示暂缺，原始 13 组记录仍会保留。'))return;
+   if(change==='restore'&&!confirm('恢复 '+stamp(loaded)+' 原始采集结果？手动修改会撤销。'))return;
+   setBusy(true);tell('正在加密并核对提交…');file.hidden=true;
+   try{
+     const text=await channel.seal(op);
+     saveBackup(text,op);
+     await exchange(text,false);
+     remember({data:text,op,base:D.revisions?.[loaded]||'0'});
+     loadPoint();progress();tell('中转已回读。等待本机在采集周期内同步至 GitHub，确认后表格会自动更新。');
+   }catch(e){
+     const reason=/^中转服务返回 \d+$/.test(e.message)?e.message:'没有取得中转回执';
+     tell(reason+'，尚未确认同步。'+(backup?'请下载加密修改单，12 小时内发给维护者放入本机「修改单收件箱」。':'请检查浏览器的加密支持。'),true);
+   }finally{setBusy(false)}
+ }
+ form.onsubmit=e=>{e.preventDefault();send([[Number(first.value),readCount(a)],[Number(second.value),readCount(b)]])};
+ el('edit-remove').onclick=()=>send(null);
+ el('edit-restore').onclick=()=>send('restore');
+ el('check-relay').onclick=async()=>{
+   if(busy)return;
+   setBusy(true);tell('正在检测加密通道…');
+   try{await exchange(await channel.seal({kind:'probe',nonce:crypto.randomUUID()}),true);tell('中转已写入并回读，检测未提交任何票数。')}
+   catch(e){
+     const msg=/^中转服务返回 \d+$/.test(e.message)?e.message:e.name==='TypeError'?'浏览器未能连接中转服务':e.name==='TimeoutError'?'连接超时':'中转未确认回执';
+     tell(msg+'。仍可保存加密修改单。',true);
+   }
+   finally{setBusy(false)}
+ };
+ try{
+   for(const key of Object.keys(sessionStorage).filter(k=>k.startsWith(prefix))){
+     const data=sessionStorage.getItem(key);
+     try{const op=await channel.open(data);if(op.slot&&op.time>Date.now()-43200000)pending.set(op.slot,{op,data,base:op.prev})}catch{}
+   }
+ }catch{}
+ progress();window.checkManualSync=progress;
+})().catch(()=>message('编辑模块加载失败，请在系统浏览器打开编辑链接'));
+
+}
+
 render();
 if(!window.SNAPSHOT){
  setInterval(()=>{
