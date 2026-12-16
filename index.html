@@ -335,22 +335,7 @@ body:has(dialog[open]){overflow:hidden}
 .trend-caption,.trend-key,.trend-paging{font-size:13px;line-height:1.55;color:#676767}
 .trend-caption{margin-top:7px}
 .trend-caption:empty{display:none}
-.trend-subhead{grid-column:1/-1;display:flex;align-items:center;justify-content:space-between;gap:7px;margin-top:4px}
-.trend-subhead .trend-caption{margin:0}
-#trend-all{font-size:13px;min-height:34px;white-space:nowrap;color:#444;text-decoration:underline;text-decoration-color:#aaa;text-underline-offset:4px}
-#trend-all:hover{color:#111;text-decoration-color:#111}
-#leaders{display:flex;flex-direction:column;justify-content:space-evenly;gap:10px;padding-left:24px}
-#top-time,.top-name span,.top-values small,#top-gap small{font-size:13px;font-weight:400;color:#666}
-#top-pairs{display:grid;gap:18px}
-.top-name,.top-values,#top-gap{display:flex;gap:9px;align-items:center;flex-wrap:wrap}
-.top-name i{width:18px;height:4px;background:var(--stroke);border-radius:2px}
-.top-name b{font:600 18px/1.3 var(--digits)}
-.top-values{align-items:baseline;margin-top:4px}
-.top-values strong{font:600 clamp(26px,2.5vw,34px)/1.15 var(--digits);letter-spacing:-.6px}
-.top-row.support i{background:var(--gradient)}
-.top-row.support b,.top-row.support strong{color:var(--fan)}
-#top-gap{padding-top:14px;justify-content:space-between;border-top:1px solid var(--edge);gap:3px 10px;font-size:14px}
-#top-gap b{font:600 20px/1.25 var(--digits)}
+#chart-note{grid-column:1/-1}
 #trend-visual{display:grid;grid-template-columns:minmax(0,1fr) minmax(224px,26%);align-items:stretch;gap:24px;margin:12px 0 4px}
 #plot{position:relative;min-width:0;height:100%;min-height:314px;touch-action:pan-y pinch-zoom;cursor:crosshair;outline-offset:4px}
 #plot>svg{display:block;position:absolute;inset:0;width:100%;height:100%;overflow:visible}
@@ -388,13 +373,6 @@ body:has(dialog[open]){overflow:hidden}
 .trend-paging{margin-top:6px}
 .trend-paging button{font-size:14px;min-height:38px;color:#171717}
 @media(max-width:900px){
- #leaders{grid-row:1;padding:0;gap:8px}
- #top-pairs{grid-template-columns:repeat(2,minmax(0,1fr));gap:15px}
- #top-time{font-size:12px}
- .top-name{gap:5px}.top-name b{font-size:16px}.top-name i{width:13px}
- .top-name span{font-size:12px}
- .top-values{gap:4px 9px}.top-values strong{font-size:23px}
- #top-gap{padding-top:8px}
  #trend-visual{grid-template-columns:minmax(0,1fr);gap:10px}
  #plot{height:clamp(232px,45vw,330px);min-height:0}
  .trend-aside{padding:0;border:none}
@@ -402,13 +380,6 @@ body:has(dialog[open]){overflow:hidden}
  #legend button{min-height:34px}
 }
 @media(max-width:600px){
- #trend-all{font-size:12px;min-height:38px}
- .top-name{flex-wrap:nowrap}
- .top-name b{font-size:clamp(13px,3.75vw,16px);overflow-wrap:anywhere}
- .top-name i,.top-name span{flex-shrink:0}
- .top-row{display:flex;flex-direction:column;justify-content:space-between}
- .top-values small{font-size:12px}
- #top-pairs{gap:10px}
  .trend-panel{margin:0 0 14px;padding:14px 0 12px}
  .trend-top h2{font-size:clamp(16px,4.8vw,18px)}
  .trend-modes button{font-size:13px;padding-inline:13px;min-height:34px}
@@ -493,6 +464,94 @@ body:has(dialog[open]){overflow:hidden}
  .report-head{gap:10px}.report-head select{width:100%;font-size:15px}
  .tabs{grid-template-columns:1fr 1fr 1.2fr}
 }
+/* The hourly table and report stay visible independently of the optional archive. */
+.hour-head,.hour-actions,.hour-foot,.reference-info,.archive>summary{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.hour-head{margin:24px 0 14px}
+.hour-head h1,.report-head h2{font-size:22px;font-weight:650;letter-spacing:-.4px}
+.hour-actions{gap:20px;font-size:14px}
+.hour-actions a{white-space:nowrap}
+.hour-actions select,.report-head select{font-size:14px;min-height:36px;border-color:#ddd}
+#hour-scroll{overflow:auto;border-block:1px solid #e4e4e4;outline-offset:2px}
+.hours-table{font:15px/1.45 var(--digits);font-variant-numeric:tabular-nums}
+.hours-table :is(th,td){text-align:right;padding:13px 12px;border:0}
+.hours-table thead th{background:#f7f7f8;font-size:13px;color:#555}
+.hours-table tbody th{background:transparent;font:500 14px var(--digits)}
+.hours-table tbody tr{border-top:1px solid #ededed}
+.hours-table th:first-child,.hours-table .hour-pair{text-align:left}
+.hours-table .hour-pair{padding-left:24px}
+.hours-table .hour-gap{border-left:1px solid #f3f3f3}
+.hours-table b{font-weight:600}
+.hours-table small{display:none}
+.hours-table .increment{color:#666}
+.hours-table td.support{color:#6744c6}
+.hours-table .hour-missing td{text-align:left;color:#666;font-size:13px;padding-left:24px}
+.hour-missing span{color:#333;margin-right:16px}
+.hour-foot,.next-period{font-size:13px;color:#666}
+.hour-foot{padding:10px 0}
+.hour-foot button{padding:6px 12px;color:#111}
+.bulletin{margin-top:17px;margin-bottom:24px}
+.bulletin .spread{background:#fafafa;border:1px solid #e9e9ea;border-radius:13px;padding:22px;gap:16px}
+.bulletin .board:has(.waiting){grid-column:auto}
+.bulletin .waiting{border:0;padding:0}
+.bulletin .waiting p{display:block}
+.bulletin .ticket{background:transparent;border-color:#ddd}
+.bulletin .ticket .text{font-family:var(--digits);font-size:16px}
+.bulletin .distance{padding-top:12px}
+.bulletin .formats button{background:white;border:1px solid #e5e5e5}
+.bulletin .formats button[aria-pressed=true]{background:#171717}
+.next-period{margin-top:9px}
+.archive{border-top:1px solid #ddd}
+.archive>summary{padding:15px 0;cursor:pointer;font-size:15px;font-weight:600;list-style:none}
+.archive>summary::-webkit-details-marker{display:none}
+.archive>summary:after{content:'＋';color:#666;font-size:18px}
+.archive[open]>summary:after{content:'−'}
+.archive .tabs{margin-top:0;display:flex}
+.reference-info{border-top:1px solid #eee;padding:7px 0;font-size:13px;flex-wrap:wrap;gap:6px}
+.reference-info .notice{border:0;padding:0}
+.reference-info .meta{margin-left:auto}
+.reference-info .icon{height:32px;width:32px}
+#trend .trend-top h2{font-size:18px}
+@media(max-width:1000px){
+ .hours-table :is(th,td){font-size:14px;padding:11px 8px}
+ .hours-table .hour-pair,.hours-table .hour-missing td{padding-left:12px}
+}
+@media(max-width:860px){
+ .bulletin .spread{padding:16px}
+ .bulletin .ticket{padding-top:12px}
+}
+@media(max-width:790px){
+ .hour-head,.report-head{gap:8px;margin:17px 0 12px}
+ .hour-head h1,.report-head h2{font-size:18px}
+ .hour-actions{gap:8px}
+ .hour-actions a{display:none}
+ .hour-actions select{max-width:135px;padding-inline:7px}
+ .hours-table .hour-num{display:none}
+ .hours-table{table-layout:fixed;white-space:normal}
+ .hours-table th:first-child{width:19%}
+ .hours-table thead th:nth-child(8){width:18%}
+ .hours-table :is(th,td),.hours-table .hour-pair,.hours-table .hour-missing td{font-size:13px;padding:10px 4px;vertical-align:middle}
+ .hours-table .hour-pair{overflow-wrap:anywhere}
+ .hours-table small{display:block;font-size:14px;color:inherit}
+ .hours-table em,.hours-table .hour-gap small{color:#666;font-style:normal;font-size:12px}
+ .hours-table .support em{color:inherit}
+ .hours-table tbody th{font-size:13px;line-height:1.5}
+ .hour-foot,.next-period{font-size:12px}
+ .bulletin{margin-top:10px}
+ .bulletin .waiting{display:flex;gap:6px 14px;align-items:center;flex-wrap:wrap}
+ .bulletin .waiting p{margin:0;font-size:13px}
+ .bulletin .waiting strong{font-size:14px}
+ .bulletin .ticket .text{font-size:15px}
+ .reference-info{font-size:12px}
+ .reference-info .meta,.reference-info .notice{font-size:12px;margin:0}
+ .reference-info .meta{width:100%}
+ .reference-info .meta time{font-size:13px}
+}
+@media(max-width:420px){
+ .hours-table .hour-pair b{font-size:12px}
+ .hours-table .hour-pair small em{display:block}
+ .hour-head h1{font-size:17px}
+ .bulletin .spread{gap:10px;padding:13px}
+}
 </style>
 </head>
 <body>
@@ -508,61 +567,25 @@ body:has(dialog[open]){overflow:hidden}
  </div>
 </header>
 <main>
- <div class="heading"><h1>BL 组合决赛</h1><div id="notice" class="notice" role="status" hidden></div><div class="meta" id="meta"></div><a class="jump-report" href="#report-heading">时段通报 ↓</a></div>
- <section class="trend-panel" id="trend" aria-labelledby="trend-title">
- <div class="trend-top">
-  <h2 id="trend-title">前两名走势</h2>
-  <div class="trend-modes" role="group" aria-label="显示方式">
-   <button id="trend-graph" aria-pressed="true">趋势图</button>
-   <button id="trend-grid" aria-pressed="false">表格</button>
+ <section id="hours" aria-labelledby="hours-title">
+  <div class="hour-head">
+   <h1 id="hours-title">前两名 · 整点数据</h1>
+   <div class="hour-actions"><select id="hours-date" aria-label="整点数据日期"></select><a href="#report-heading">时段通报 ↓</a></div>
   </div>
- </div>
- <div class="trend-options">
-  <div class="trend-units" role="group" aria-label="统计指标">
-   <button id="trend-growth" aria-pressed="true">累计增量</button>
-   <button id="trend-votes" aria-pressed="false">总票数</button>
-  </div>
-  <select id="range" aria-label="走势时间范围">
-   <option value="24">最近 24 小时</option>
-   <option value="6">最近 6 小时</option>
-   <option value="72">最近 3 天</option>
-   <option value="0">全部记录</option>
-  </select>
- </div>
- <div class="trend-subhead">
-  <p id="chart-note" class="trend-caption"></p>
-  <button id="trend-all" type="button" aria-pressed="false">查看全部 13 组</button>
- </div>
- <div id="trend-visual">
-  <div id="plot" tabindex="0" role="group" aria-label="左右键切换时刻，上下键切换组合，退出键收起提示" aria-describedby="chart-note"></div>
-  <aside class="trend-aside" id="leaders" aria-label="最近有效票数与区间增长">
-   <div id="top-time"></div>
-   <div id="top-pairs"></div>
-   <div id="top-gap"></div>
-  </aside>
-  <aside class="trend-aside" id="all-key" hidden>
-   <div class="trend-key"><span id="trend-key-label">点击组名聚焦</span><button id="trend-clear" hidden>显示全部</button><span id="trend-latest"></span></div>
-   <div id="legend" aria-label="选择组合"></div>
-  </aside>
- </div>
- <div id="trend-table" hidden>
-  <label class="trend-caption" id="gap-control" hidden><input type="checkbox" id="include-gaps">显示缺失时点</label>
-  <div id="trend-scroller" role="region" tabindex="0" aria-label="各时点票数，可横向滚动"></div>
-  <div class="trend-paging">
-   <button id="trend-older">较早时点</button><span id="trend-page"></span><button id="trend-newer">较新时点</button>
-  </div>
- </div>
- <p class="trend-caption" id="trend-remark"></p>
-</section>
+  <div id="hour-scroll" tabindex="0" aria-label="前两名每小时票数与增量"></div>
+  <div id="hours-pages" class="hour-foot"></div>
+ </section>
  <section class="bulletin" aria-labelledby="report-heading">
-  <div class="report-head"><h2 id="report-heading">前两名时段通报</h2>
+  <div class="report-head"><h2 id="report-heading">三小时通报</h2>
    <select id="report-period" aria-label="选择已结束的通报时段（北京时间）"></select>
   </div>
   <div class="spread"><section class="board" id="board" aria-label="时段增长与票差变化"></section><aside id="share" class="ticket" aria-label="通报"></aside></div>
+  <div class="next-period" id="next-period"></div>
  </section>
+ <details class="archive">
+ <summary>历史通报与 10 分钟明细</summary>
  <nav class="tabs" id="tabs" aria-label="统计周期">
   <button data-period="three" aria-pressed="true">时段对比</button>
-  <button data-period="hourly" aria-pressed="false">整点汇总</button>
   <button data-period="detail" aria-pressed="false">10 分钟明细</button>
  </nav>
  <details class="card chart groups" id="groups">
@@ -585,6 +608,45 @@ body:has(dialog[open]){overflow:hidden}
   <div class="scroll" id="scroll"></div>
   <div class="pages" id="pages"></div>
  </section>
+ </details>
+ <div class="reference-info"><div id="notice" class="notice" role="status" hidden></div><div class="meta" id="meta"></div></div>
+ <section class="trend-panel" id="trend" aria-labelledby="trend-title">
+ <div class="trend-top">
+  <h2 id="trend-title">13 组走势</h2>
+  <div class="trend-modes" role="group" aria-label="显示方式">
+   <button id="trend-graph" aria-pressed="true">趋势图</button>
+   <button id="trend-grid" aria-pressed="false">表格</button>
+  </div>
+ </div>
+ <div class="trend-options">
+  <div class="trend-units" role="group" aria-label="统计指标">
+   <button id="trend-growth" aria-pressed="true">累计增量</button>
+   <button id="trend-votes" aria-pressed="false">总票数</button>
+  </div>
+  <select id="range" aria-label="走势时间范围">
+   <option value="24">最近 24 小时</option>
+   <option value="6">最近 6 小时</option>
+   <option value="72">最近 3 天</option>
+   <option value="0">全部记录</option>
+  </select>
+ </div>
+ <p id="chart-note" class="trend-caption"></p>
+ <div id="trend-visual">
+  <div id="plot" tabindex="0" role="group" aria-label="左右键切换时刻，上下键切换组合，退出键收起提示" aria-describedby="chart-note"></div>
+  <aside class="trend-aside" aria-label="组合图例">
+   <div class="trend-key"><span id="trend-key-label">点选组合</span><button id="trend-clear" hidden>显示全部</button><span id="trend-latest"></span></div>
+   <div id="legend" aria-label="选择组合"></div>
+  </aside>
+ </div>
+ <div id="trend-table" hidden>
+  <label class="trend-caption" id="gap-control" hidden><input type="checkbox" id="include-gaps">显示缺失时点</label>
+  <div id="trend-scroller" role="region" tabindex="0" aria-label="各时点票数，可横向滚动"></div>
+  <div class="trend-paging">
+   <button id="trend-older">较早时点</button><span id="trend-page"></span><button id="trend-newer">较新时点</button>
+  </div>
+ </div>
+ <p class="trend-caption" id="trend-remark"></p>
+</section>
 </main>
 <footer class="flex"><span>数据来自 Thai Update 公开投票页 · 北京时间（UTC+8）</span><span id="footer"></span></footer>
 </div>
@@ -661,11 +723,37 @@ function board(){
 }
 const reportName=r=>stamp(r.base)+' — '+(hm(r.slot)==='00:00'?'24:00':hm(r.slot));
 const complete=r=>good(r)&&!partial(r)&&!preview(r);
+let hourPage=0;
+function showHours(){
+ const picker=el('hours-date'),old=picker.value,allHours=[...(D.hourly||[])].reverse();
+ const days=[...new Set(allHours.map(r=>r.slot.slice(0,10)))];
+ picker.innerHTML='<option value="">全部日期</option>'+days.map(d=>'<option>'+esc(d)+'</option>').join('');
+ picker.value=days.includes(old)?old:'';
+ const rows=allHours.filter(r=>!picker.value||r.slot.startsWith(picker.value)),limit=6;
+ const pages=Math.max(1,Math.ceil(rows.length/limit));
+ hourPage=Math.min(pages-1,Math.max(0,hourPage));
+ const slice=rows.slice(hourPage*limit,(hourPage+1)*limit);
+ const delta=x=>Number.isFinite(x)?signed(x):'—';
+ const body=slice.map(r=>{
+   const t='<th scope="row"><time>'+esc(stamp(r.slot))+'</time></th>';
+   if(!good(r))return '<tr class="hour-missing">'+t+'<td colspan="8"><span>缺失</span> '+esc(r.status||'未取得票数')+'</td></tr>';
+   const cells=r.top.map((p,i)=>{
+     const c=supporter(p.name);
+     return '<td class="hour-pair'+c+'"><b>'+esc(p.name)+'</b><small>'+n(p.votes)+' <em>'+delta(p.delta)+'</em></small></td>'+
+       '<td class="hour-num'+c+'">'+n(p.votes)+'</td><td class="hour-num increment'+c+'">'+delta(p.delta)+'</td>';
+   }).join('');
+   return '<tr>'+t+cells+'<td class="hour-gap"><b>'+n(r.gap)+'</b><small>'+delta(r.gapDelta)+'</small></td><td class="hour-num increment">'+delta(r.gapDelta)+'</td></tr>';
+ }).join('');
+ const head=['整点','第一名','票数','增量','第二名','票数','增量','票差','变化'].map((v,i)=>'<th scope="col" class="'+([2,3,5,6,8].includes(i)?'hour-num':[1,4].includes(i)?'hour-pair':'')+'">'+v+'</th>').join('');
+ el('hour-scroll').innerHTML='<table class="hours-table"><thead><tr>'+head+'</tr></thead><tbody>'+(body||'<tr><td colspan="9">等待首次整点采集</td></tr>')+'</tbody></table>';
+ el('hours-pages').innerHTML='<span>北京时间 · '+rows.length+' 条整点记录</span>'+(pages>1?'<div><button data-hour="-1" '+(hourPage?'':'disabled')+'>较新</button> '+(hourPage+1)+' / '+pages+' <button data-hour="1" '+(hourPage+1===pages?'disabled':'')+'>更早</button></div>':'');
+}
 function reportBoard(){
  const history=D.trial?[]:[...(D.three||[])].reverse(),picker=el('report-period');
  if(!history.some(r=>r.slot===reportSlot))reportSlot='';
  const r=history.find(x=>x.slot===reportSlot)||history[0];
- const next=D.nextThree?'下个时段截止于 '+stamp(D.nextThree)+'。':'';
+ el('report-heading').textContent=r&&hm(r.slot)==='09:00'?'夜间通报 · 00–09 时':'三小时通报';
+ el('next-period').textContent=D.nextThree?'下次通报 '+stamp(D.nextThree)+(hm(D.nextThree)==='09:00'?' · 夜间合计 9 小时':''):'';
  picker.innerHTML=history.map((x,i)=>'<option value="'+(i?esc(x.slot):'')+'">'+(i?'':'最近 · ')+esc(reportName(x))+(complete(x)?'':' · 不完整')+'</option>').join('')||'<option value="">等待首个时段结束</option>';
  picker.value=reportSlot;picker.disabled=history.length<2;
  const ready=complete(r);
@@ -675,12 +763,12 @@ function reportBoard(){
    html+=r.top.map((p,i)=>'<div class="racer'+supporter(p.name)+'"><div class="rank">0'+(i&&r.gap!==0?2:1)+'</div><div class="pair">'+esc(p.name)+'</div><div class="value">'+signed(p.delta)+'</div><span class="end-votes">'+n(p.votes)+'</span></div>').join('');
    html+='<div class="distance"><span>'+(r.gap===0?'并列第一':'期末票差')+'<strong>'+n(r.gap)+'</strong><small>票</small></span><span>'+esc(chg(r.gapDelta))+'</span></div>';
  }else{
-   html='<div class="waiting"><strong>'+(r?'本时段暂无法生成通报':'等待首个完整时段')+'</strong><p>'+(r?esc(stamp(r.slot))+' 缺少期末票数，无法计算时段增量。':'时段结束后，将列出前两名的增长、总票数和票差变化。')+'</p><p>'+esc(next)+'</p></div>';
+   html='<div class="waiting"><strong>'+(r?'本时段暂缺':'等待首个完整时段')+'</strong><p>'+(r?'缺少 '+esc(stamp(r.slot))+' 的期末票数':'尚未到达通报时间')+'</p></div>';
  }
  el('board').innerHTML=html;
- const hint=!r?chrono:!ready?good(r)?'缺少 '+stamp(r.base)+' 的基数，暂不能复制完整通报。':'缺少期末数据，暂不能复制通报。':(r.changed?'前两名有变动，按同一组合计算增量。':'')+(hm(r.slot)==='09:00'?'夜间合并统计 9 小时。':'');
+ const hint=!r?'':!ready?good(r)?'缺少 '+stamp(r.base)+' 的期初票数。':'':r.changed?'排名有变，按同一组合计算增量。':'';
  receipt(el('share'),r,'three',false,hint);
- el('share').hidden=!good(r);
+ el('share').hidden=!r;
 }
 function receipt(host,r,k,modal,hint=''){
  const available=k==='three'?complete(r):good(r);
@@ -797,7 +885,7 @@ function table(){
  el('pages').innerHTML=rows.length?'<span class="small">共 '+n(rows.length)+' 条 · 增量按同一组合计算</span><div class="controls"><button aria-label="上一页" data-page="-1" '+(page?'':'disabled')+'>‹</button><span>'+(page+1)+' / '+np+'</span><button aria-label="下一页" data-page="1" '+(page+1>=np?'disabled':'')+'>›</button></div>':'';
  el('pages').hidden=!rows.length;
 }
-const trendState={table:false,votes:false,all:false,selected:new Set(),page:0,range:null};
+const trendState={table:false,votes:false,selected:new Set(),page:0,range:null};
 function plot(){
  const state=trendState,host=el('plot'),range=el('range'),hours=Number(range.value||24);
  if(state.range!==hours){state.range=hours;state.page=0}
@@ -811,46 +899,24 @@ function plot(){
  update('trend-grid',state.table,()=>state.table=true);
  update('trend-growth',!state.votes,()=>state.votes=false);
  update('trend-votes',state.votes,()=>state.votes=true);
- update('trend-all',state.all,()=>{state.all=!state.all;state.selected.clear();state.page=0});
- el('trend-all').textContent=state.all?'返回前两名':'查看全部 13 组';
- el('trend-title').textContent=state.all?'全部组合走势':'前两名走势';
- el('leaders').hidden=state.all;
- el('all-key').hidden=!state.all;
  range.onchange=plot;
  el('trend-visual').hidden=state.table||!first;
- el('trend-table').hidden=!state.table||!rows.length||(!first&&!state.all);
+ el('trend-table').hidden=!state.table||!rows.length;
  el('trend-remark').textContent='';
  const reset=()=>{host.onpointermove=host.onpointerdown=host.onpointerleave=host.onkeydown=host.onblur=host.onpointercancel=null};
  reset();
  if(!first){
    host.innerHTML=el('legend').innerHTML='';
    el('chart-note').textContent=rows.length?'该范围缺少完整票数。':'这个时间范围暂无正式记录。';
-   if(!state.table||!rows.length||!state.all)return;
+   if(!state.table||!rows.length)return;
  }
  const diff=(r,i)=>r.votes[i]-first.votes[i];
  const value=(r,i)=>state.votes?r.votes[i]:diff(r,i);
  const format=state.votes?n:signed;
- // Rank by the latest observed totals. Keep each pair's identity across the entire time range.
- const ranked=names.map((name,i)=>({name,i,fan:supported(name),color:supported(name)?'#6744c6':['#111','#747474','#393939','#999','#515151','#838383','#292929','#666','#454545','#939393','#5e5e5e','#252525','#7f7f7f'][i]}))
-   .sort((a,b)=>last?last.votes[b.i]-last.votes[a.i]||a.i-b.i:a.i-b.i);
- const series=state.all?ranked.slice().sort((a,b)=>last?value(last,b.i)-value(last,a.i):0):ranked.slice(0,2);
- if(!state.all){
-   const [a,b]=series;
-   const distance=r=>Math.abs(r.votes[a.i]-r.votes[b.i]);
-   const gap=distance(last),delta=gap-distance(first);
-   for(const [i,s] of series.entries())if(!s.fan)s.color=i&&!a.fan?'#777':'#191919';
-   el('top-time').textContent=stamp(last.slot)+' · 按总票数排名';
-   el('top-pairs').innerHTML=series.map((s,i)=>{
-     const growth=valid.length>1?signed(diff(last,s.i)):'—';
-     const votes=n(last.votes[s.i]);
-     return '<div class="top-row'+supporter(s.name)+'"><div class="top-name"><i style="--stroke:'+s.color+'"></i><span>'+(gap===0?'并列第 1':i?'第 2':'第 1')+'</span><b>'+esc(s.name)+'</b></div>'+
-       '<div class="top-values"><strong>'+(state.votes?votes:growth)+'</strong><small>'+(state.votes?'增长 '+growth:'总票 '+votes)+'</small></div></div>';
-   }).join('');
-   el('top-gap').innerHTML='<span>两组票差 <b>'+n(gap)+'</b> 票</span><small>'+(valid.length>1?esc(chg(delta)):'暂无可比基数')+'</small>';
- }
- const gaps=valid.length!==rows.length||rows.some((r,i)=>i&&ms(r.slot)-ms(rows[i-1].slot)>600000);
+ const series=names.map((name,i)=>({name,i,fan:supported(name),color:supported(name)?'#6744c6':['#111','#747474','#393939','#999','#515151','#838383','#292929','#666','#454545','#939393','#5e5e5e','#252525','#7f7f7f'][i]}))
+   .sort((a,b)=>last?value(last,b.i)-value(last,a.i)||last.votes[b.i]-last.votes[a.i]||a.i-b.i:0);
  if(first){
-   el('chart-note').textContent=(state.votes?'首个时点 ':'增量基准 ')+stamp(first.slot)+' · '+valid.length+' 个实测时点'+(rows.length>valid.length?'，缺失 '+(rows.length-valid.length)+' 个':'');
+   el('chart-note').textContent=(state.votes?'起点 ':'增量基准 ')+stamp(first.slot)+' · 实测 '+valid.length+' 次'+(rows.length>valid.length?' · 缺失 '+(rows.length-valid.length)+' 次':'');
  }
  if(state.table){
    el('gap-control').hidden=!valid.length||valid.length===rows.length;
@@ -862,7 +928,7 @@ function plot(){
    const scroller=el('trend-scroller');
    const head=part.map(r=>'<th scope="col"'+(groupGood(r)?'':' class="missing"')+'><small>'+esc(r.slot.slice(5,10))+'</small>'+esc(hm(r.slot))+(groupGood(r)?'':'<small>缺失</small>')+'</th>').join('');
    const data=series.map(s=>'<tr'+(s.fan?' class="support"':'')+'><th scope="row">'+esc(s.name)+'</th>'+part.map(r=>groupGood(r)?'<td>'+format(value(r,s.i))+'</td>':'<td class="missing">—</td>').join('')+'</tr>').join('');
-   scroller.innerHTML='<table aria-label="'+(state.all?'全部组合':'前两名')+'的'+metric+'"><thead><tr><th scope="col">'+metric+'<small>单位为票</small></th>'+head+'</tr></thead><tbody>'+data+'</tbody></table>';
+   scroller.innerHTML='<table aria-label="13 组的'+metric+'"><thead><tr><th scope="col">'+metric+'<small>单位为票</small></th>'+head+'</tr></thead><tbody>'+data+'</tbody></table>';
    scroller.scrollLeft=0;
    const pages=Math.ceil(columns.length/pageSize);
    el('trend-page').textContent=(page+1)+' / '+pages;
@@ -871,13 +937,11 @@ function plot(){
    el('trend-older').onclick=()=>{state.page++;plot()};
    el('trend-newer').onclick=()=>{state.page--;plot()};
    el('trend-page').closest('.trend-paging').hidden=pages<2;
-   el('trend-remark').textContent=(part.length>2?'左右滑动查看更多时点。':'')+(gaps?'缺失时点不计算票数。':'');
    return;
  }
  const filtered=series.filter(s=>state.selected.has(s.name));
  const lines=filtered.length?filtered:series;
  const chosen=lines.length===1?lines[0]:null;
- if(state.all){
  el('trend-key-label').hidden=!!filtered.length;
  el('trend-clear').hidden=!filtered.length;
  el('trend-clear').onclick=()=>{state.selected.clear();plot()};
@@ -891,7 +955,6 @@ function plot(){
    if(state.selected.size===names.length)state.selected.clear();
    plot();if(e.detail===0)legend.querySelector('[data-series-id="'+id+'"]').focus();
  };
- }else{el('legend').innerHTML='';el('legend').onclick=null}
  const w=Math.max(240,host.clientWidth||600),h=Math.max(175,host.clientHeight||300);
  // Only use the observed interval for the chart. All scheduled slots remain in the table.
  const times=valid.map(r=>ms(r.slot)),start=times[0],span=times.at(-1)-start;
@@ -905,7 +968,7 @@ function plot(){
  const Y=v=>bottom-(v-floor)/(ceil-floor)*(bottom-top);
  const x=times.map(X),y=lines.map(s=>valid.map(r=>Y(value(r,s.i))));
  const gap=times.map((t,j)=>j&&t-times[j-1]>600000);
- const out=['<svg viewBox="0 0 '+w+' '+h+'" role="img" aria-label="'+esc(!state.all||filtered.length?lines.map(s=>s.name).join('、'):'全部组合')+'的'+metric+'走势"><defs><linearGradient id="trend-ink" gradientUnits="userSpaceOnUse" x1="'+left+'" x2="'+right+'"><stop stop-color="#7250d5"/><stop offset="1" stop-color="#328ce5"/></linearGradient></defs>'];
+ const out=['<svg viewBox="0 0 '+w+' '+h+'" role="img" aria-label="'+esc(filtered.length?lines.map(s=>s.name).join('、'):'13 组')+'的'+metric+'走势"><defs><linearGradient id="trend-ink" gradientUnits="userSpaceOnUse" x1="'+left+'" x2="'+right+'"><stop stop-color="#7250d5"/><stop offset="1" stop-color="#328ce5"/></linearGradient></defs>'];
  for(let v=floor;v<=ceil;v+=step){
    const yy=Y(v);
    out.push('<path stroke="'+(v===0?'#ccc':'#ebebeb')+'" d="M'+left+' '+yy+'H'+right+'"/><text x="'+(left-9)+'" y="'+(yy+4)+'" text-anchor="end">'+n(v)+'</text>');
@@ -927,7 +990,7 @@ function plot(){
      solid+=(j?'L':'M')+point;
      if(x.length<=25||!j||j===x.length-1||gap[j]||gap[j+1])dots+='<circle cx="'+x[j]+'" cy="'+y[k][j]+'" r="'+(s.fan||chosen?4:3)+'" stroke="white" stroke-width="1.2" fill="'+stroke+'"/>';
    }
-   out.push('<g data-series="'+esc(s.name)+'" stroke="'+stroke+'" fill="none" stroke-linecap="round" stroke-linejoin="round" stroke-width="'+(s.fan||chosen?3:state.all?1.7:2.5)+'"><path d="'+solid+'"/>'+dots+'</g>');
+   out.push('<g data-series="'+esc(s.name)+'" stroke="'+stroke+'" fill="none" stroke-linecap="round" stroke-linejoin="round" stroke-width="'+(s.fan||chosen?3:1.7)+'"><path d="'+solid+'"/>'+dots+'</g>');
  }
  out.push('<g id="trend-mark" visibility="hidden" pointer-events="none"><path stroke="#888" d="M0 '+top+'V'+bottom+'"/><circle id="trend-dot" r="5.5" cx="0" stroke="white" stroke-width="2"/></g></svg><div id="trend-tip" role="status" hidden></div>');
  host.innerHTML=out.join('');
@@ -976,7 +1039,7 @@ function plot(){
    else if(e.key!=='Enter'&&e.key!==' ')return;
    e.preventDefault();show(pos,key);
  };
- el('trend-remark').textContent=[gap.some(Boolean)?'实线连接已采集的票数，中间缺失的时点未补值。':'',valid.length===1?'目前仅有一个实测时点。':'',state.all?'点选组名可单独对比。':'悬停或轻触曲线查看实测票数。'].filter(Boolean).join(' ');
+ el('trend-remark').textContent=gap.some(Boolean)?'仅连接实测点。':'';
 }
 function poster(r,k){
  const cv=document.createElement('canvas'),ctx=cv.getContext('2d');
@@ -1048,7 +1111,7 @@ async function action(b){
  const link=document.createElement('a');link.href=cv.toDataURL('image/png');link.download='ThaiUpdate_'+labelOf(r,k)+'_'+r.slot.replace(/\D/g,'').slice(0,12)+'.png';host.append(link);link.click();link.remove();
 }
 function render(){
- D=window.POLL||{};board();period();plot();
+ D=window.POLL||{};showHours();board();period();plot();
 }
 let refreshing=false;
 function reload(manual=false){
@@ -1062,6 +1125,7 @@ function reload(manual=false){
 document.addEventListener('click',e=>{
  const b=e.target.closest('button');if(!b)return;
  const d=b.dataset;
+ if(d.hour){hourPage+=Number(d.hour);showHours()}
  if(d.format)chooseFormat(b.closest('.ticket'),d.format);
  if(d.period){mode=d.period;page=0;el('date').value='';period()}
  if(d.move==='recent')groupShow(null);
@@ -1076,6 +1140,7 @@ document.addEventListener('click',e=>{
 });
 el('modal').addEventListener('close',()=>{el('toast').textContent='';document.body.append(el('toast'))});
 el('date').onchange=()=>{page=0;pinned=null;groupSetup();table()};
+el('hours-date').onchange=()=>{hourPage=0;showHours()};
 el('group-time').onchange=e=>groupShow(e.target.value);
 if(window.HOSTED&&el('copy-link'))el('copy-link').addEventListener('click',copyLink);
 el('range').onchange=plot;
