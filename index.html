@@ -851,7 +851,10 @@ footer.flex{padding:22px 4px calc(32px + env(safe-area-inset-bottom,0px));color:
 #edit-feedback{white-space:pre-line;display:block}
 #edit-feedback:empty{display:none}
 #edit-feedback.error{color:#a42e44}
-#save-change,#check-relay{font-size:13px;padding:10px 6px;color:var(--violet);text-decoration:underline;text-underline-offset:3px}
+#edit-log{margin-top:12px;font-size:14px;border-top:1px solid #ece8fc;padding-top:16px}
+#edit-log summary{cursor:pointer;color:#5444ac}
+#edit-log-summary{margin:8px 0;line-height:1.6}
+#retry-change,#open-change,#download-change,#save-change,#check-relay{font-size:13px;padding:10px 6px;color:var(--violet);text-decoration:underline;text-underline-offset:3px}
 #save-change{font-weight:700}
 #sync-note{padding:10px 16px;background:#f4f5ff;color:#46407c;font-size:14px;margin-bottom:16px;border-radius:12px}
 .manual-label{margin-left:6px;font-size:11px;color:#626885}
@@ -993,8 +996,16 @@ footer.flex{padding:22px 4px calc(32px + env(safe-area-inset-bottom,0px));color:
    <button id="edit-submit" type="submit">保存修改</button>
   </div>
   <output id="edit-feedback" role="status" aria-live="polite"></output>
+  <button type="button" id="retry-change" hidden>重试发送</button>
   <button type="button" id="save-change" hidden>下载加密修改单</button>
   <button type="button" id="check-relay">检测编辑连接</button>
+  <details id="edit-log" hidden>
+   <summary>这台设备的修改记录</summary>
+   <select id="edit-log-choice" aria-label="本机修改历史"></select>
+   <div id="edit-log-summary"></div>
+   <button type="button" id="open-change">查看时点</button>
+   <button type="button" id="download-change">下载此份修改单</button>
+  </details>
  </form>
 </dialog>
 <div id="sync-note" hidden role="status"></div>
@@ -1662,7 +1673,7 @@ async function openEditChannel(secret) {
   const derive=async purpose=>new Uint8Array(await crypto.subtle.digest('SHA-256',
     concat(encoder.encode(context+'/'+purpose+'\0'),seed)));
   const hex=bytes=>Array.from(bytes,b=>b.toString(16).padStart(2,'0')).join('');
-  const topic='tm-'+hex(await derive('topic')).slice(0,32);
+  const topic='tm-'+hex(await derive('valkeyrie-mailbox')).slice(0,32);
   const fingerprint=hex(await derive('fingerprint'));
   const key=await crypto.subtle.importKey('raw',await derive('aes-256-gcm'),'AES-GCM',false,['encrypt','decrypt']);
   seed.fill(0);
@@ -1717,7 +1728,7 @@ async function openEditChannel(secret) {
     const {slot,change,prev,id,time}=op;
     fail(Number.isSafeInteger(now)&&stamp>=epoch(base?.start)&&stamp<=epoch(base?.end)&&stamp<=now&&stamp<=time,
       '只能修改投票周期内已经到达的采集点。');
-    fail(time>=now-43200000&&time<=now+60000,'编辑已过期或设备时间不一致。');
+    fail(time<=now+60000,'设备时间过快，请核对后重试。');
     fail(object(manual?.edits)&&object(manual?.versions),'编辑记录格式错误。');
     fail(!Object.values(manual.versions).includes(id),'这条编辑已处理。');
     const current=Object.hasOwn(manual.versions,slot)?manual.versions[slot]:'0';
@@ -1728,6 +1739,141 @@ async function openEditChannel(secret) {
     return {edits,versions:{...manual.versions,[slot]:id}};
   }
   return {topic,fingerprint,seal,open,apply};
+}
+function editTransport(topic){
+  const fail=()=>{throw new Error('加密信箱校验失败，未确认同步。')};
+  const check=ok=>{if(!ok)fail()};
+  const keyOK=k=>typeof k==='string'&&/^tm-[a-f0-9]{32}$/.test(k);
+  const message=t=>typeof t==='string'&&/^tm1\.[A-Za-z0-9_-]{1,1410}$/.test(t);
+  const pointer=p=>typeof p==='string'&&/^(?:-|[0-9a-f]{64})$/.test(p);
+  check(keyOK(topic));
+  const encoder=new TextEncoder();
+  const hex=b=>Array.from(b,x=>x.toString(16).padStart(2,'0')).join('');
+  const digest=async s=>hex(new Uint8Array(await globalThis.crypto.subtle.digest('SHA-256',encoder.encode(topic+'|'+s))));
+  const nodeKey=async id=>'tm-'+(await digest('node-key|'+id)).slice(0,32);
+  const prefix='tm-head-v1.';
+  async function request(key,body,match){
+    check(keyOK(key));
+    const write=body!==undefined;
+    if(write)check(typeof body==='string'&&encoder.encode(body).length<=2048);
+    const headers=write?{'Content-Type':'text/plain'}:{};
+    if(match!==undefined){check(typeof match==='string'&&match&&match!=='*');headers['If-Match']=match}
+    try{
+      const res=await fetch('https://kv.valkeyrie.com/'+key,{
+        method:write?'POST':'GET',body,headers,credentials:'omit',redirect:'error',
+        referrerPolicy:'no-referrer',cache:'no-store',signal:AbortSignal.timeout(9000)
+      });
+      if(write||!res.ok){
+        await res.body?.cancel();
+        if(!write&&res.status===404)return null;
+        if(write&&match&&res.status===412)return false;
+        check(write&&res.ok);
+        return true;
+      }
+      check(res.status===200);
+      const text=await res.text();
+      check(text.length<=2048&&encoder.encode(text).length<=2048);
+      return {text,etag:res.headers.get('ETag')};
+    }catch{throw new Error('加密信箱暂时无法访问，请稍后重试。')}
+  }
+  async function head(){
+    const value=await request(topic);
+    if(!value)return null;
+    const id=value.text.slice(prefix.length);
+    check(value.text.startsWith(prefix)&&pointer(id));
+    return {id,etag:value.etag};
+  }
+  // Only the single local importer may create a missing head. Writers cannot
+  // create one because this service evaluates If-None-Match after writing.
+  // An expired node does not invalidate a present head. Never reset that head.
+  async function init(){
+    if(await head())return;
+    // Recheck in case a concurrent update became visible during the first GET.
+    if(await head())return;
+    await request(topic,prefix+'-');
+    check(await head()); // A sender may already have appended a node.
+  }
+  async function putVerified(key,body){
+    await request(key,body);
+    check((await request(key))?.text===body);
+  }
+  async function node(id){
+    check(pointer(id)&&id!=='-');
+    const record=await request(await nodeKey(id));
+    if(!record)return {gap:'missing-node'};
+    if(await digest('node|'+record.text)!==id)return {gap:'invalid-node'};
+    let row;
+    try{row=JSON.parse(record.text)}catch{return {gap:'invalid-node'}}
+    if(!Array.isArray(row)||row.length!==2||!pointer(row[0])||!message(row[1]))return {gap:'invalid-node'};
+    return {previous:row[0],text:row[1]};
+  }
+  async function follow(id,visit,stop=()=>false,gap=fail){
+    const seen=new Set();
+    while(id!=='-'){
+      if(stop(id))return;
+      if(seen.has(id))return gap({reason:'cycle',id});
+      seen.add(id);
+      const {previous,text,gap:reason}=await node(id);
+      if(reason)return gap({reason,id});
+      if(visit(id,text))return;
+      id=previous;
+    }
+  }
+  // An envelope can be retried at a different position in the chain. Only
+  // archived node IDs delimit the unread interval, never ciphertext equality.
+  // Missing or corrupt old nodes stop traversal without discarding a verified
+  // newer suffix. Transient transport failures reject instead of advancing it.
+  async function read(knownIds=new Set(),{onGap,onNode}={}){
+    const current=await head();
+    if(!current){
+      await onGap?.({reason:'missing-head',id:null});
+      return [];
+    }
+    const items=[];
+    await follow(current.id,(id,text)=>{items.push({id,text})},
+      id=>knownIds.has(id),info=>onGap?.(info));
+    items.reverse();
+    // The caller controls durable commits. Do not mark nodes as known here.
+    // A failed write must prevent later nodes from becoming checkpoints.
+    if(onNode)for(const {id,text} of items)await onNode(id,text);
+    return items.map(item=>item.text);
+  }
+  async function send(text,probe=false){
+    check(message(text)&&typeof probe==='boolean');
+    if(probe){
+      const key='tm-'+hex(globalThis.crypto.getRandomValues(new Uint8Array(16)));
+      check(key!==topic);
+      await putVerified(key,text);
+      return true;
+    }
+    let current=await head();
+    for(let attempt=0;attempt<5;attempt++){
+      if(!current)throw new Error('加密信箱尚未初始化或已失效，请联系维护者。');
+      check(current.etag);
+      const body=JSON.stringify([current.id,text]);
+      const id=await digest('node|'+body);
+      await putVerified(await nodeKey(id),body);
+      // Some CORS implementations hide 412 responses. Always resolve ambiguous
+      // writes by reading the head back and checking the intervening links.
+      try{await request(topic,prefix+id,current.etag)}catch{}
+      const next=await head();
+      check(next&&next.id!==current.id);
+      if(next.id===id)return true;
+      let found=false,connected=false;
+      await follow(next.id,(cursor,value)=>{
+        if(cursor===id||value===text){found=true;return true}
+        return false;
+      },cursor=>{
+        if(cursor===current.id){connected=true;return true}
+        return false;
+      });
+      if(found)return true;
+      check(connected||current.id==='-');
+      current=next;
+    }
+    throw new Error('其他设备正在同时写入，请稍后刷新并重试。');
+  }
+  return {send,read,init};
 }
 // Only the private fragment activates the editor. The public share action strips all fragments.
 (async()=>{
@@ -1745,7 +1891,7 @@ async function openEditChannel(secret) {
  canEdit=true;
  el('manage-top').hidden=false;
  showHours();
- const endpoint='https://ntfy.sh/',day=el('edit-day'),clock=el('edit-time');
+ const exchange=editTransport(channel.topic).send,day=el('edit-day'),clock=el('edit-time');
  const first=el('edit-pair1'),second=el('edit-pair2'),a=el('edit-count1'),b=el('edit-count2');
  const pending=new Map(),file=el('save-change');
  const slot=()=>day.value+' '+clock.value+':00';
@@ -1753,7 +1899,11 @@ async function openEditChannel(secret) {
  const lastTime=()=>Math.min(ms(D.end),Math.floor(Date.now()/600000)*600000);
  const known=s=>D.detail.find(r=>r.slot===s);
  const activeVersion=s=>pending.get(s)?.op.id||D.revisions?.[s]||'0';
- const prefix='tm-board-pending-v1:';
+ const prefix='tm-board-v2:'+channel.fingerprint+':',journal=new Map();
+ const retry=el('retry-change'),choice=el('edit-log-choice');
+ const version=s=>D.revisions?.[s]||'0';
+ const states={queued:'待发送',sent:'待榜单确认',confirmed:'已同步',conflict:'版本待核对'};
+ let storageIssue=false;
  let loaded='',held='',busy=false,backup;
  function setBusy(flag){
    busy=flag;
@@ -1762,33 +1912,70 @@ async function openEditChannel(secret) {
  function saveBackup(data,op){
    backup={data,op};file.hidden=false;
  }
- file.onclick=()=>{
+ function download(backup){
    if(!backup)return;
    const link=document.createElement('a');
    link.href=URL.createObjectURL(new Blob([backup.data],{type:'application/octet-stream'}));
    link.download='TM-'+backup.op.time+'-'+backup.op.id+'.tm1';link.click();
    setTimeout(()=>URL.revokeObjectURL(link.href),2000);
  };
- const localKey=op=>prefix+op.slot;
- function remember(item){
-   pending.set(item.op.slot,item);
-   try{sessionStorage.setItem(localKey(item.op),item.data)}catch{}
+ file.onclick=()=>download(backup);
+ el('download-change').onclick=()=>download(journal.get(choice.value));
+ el('open-change').onclick=()=>{const item=journal.get(choice.value);if(item)edit(item.op.slot)};
+ function showItem(){
+   const item=journal.get(choice.value);
+   if(!item)return;
+   const value=item.op.change;
+   el('edit-log-summary').textContent=(value==='restore'?'恢复原始记录':value===null?'删除前两名':value.map(([i,v])=>D.groups.names[i]+' '+n(v)).join(' / '))+' · 保存于 '+beijing(item.op.time);
+ }
+ choice.onchange=showItem;
+ function save(item,status){
+   const id=item.op.id;
+   item.status=status;
+   journal.set(id,item);
+   try{
+     const key=prefix+id,record=JSON.stringify({data:item.data,status});
+     localStorage.setItem(key,record);
+     if(localStorage.getItem(key)!==record)throw Error();
+     item.saved=true;
+   }catch{
+     storageIssue=true;item.saved=false;
+   }
  }
  function progress(){
    let synced=0,conflicts=0;
-   for(const [s,item] of pending){
-     const v=D.revisions?.[s]||'0';
-     if(v===item.op.id){
-       pending.delete(s);synced++;
-       try{sessionStorage.removeItem(localKey(item.op))}catch{}
-       if(loaded===s&&modal.open)tell('已在公开榜单核对到本次修改。');
-     }else if(v!==item.base&&v!==item.op.prev){
-       conflicts++;
+   const old=choice.value,items=Array.from(journal.values()).sort((a,b)=>a.op.time-b.op.time);
+   pending.clear();
+   for(const item of items){
+     if(version(item.op.slot)!==item.op.id)continue;
+     for(let cur=item;cur&&cur.status!=='confirmed';cur=journal.get(cur.op.prev)){
+       save(cur,'confirmed');synced++;
+     }
+     if(loaded===item.op.slot&&modal.open&&held===item.op.id){
+       retry.hidden=true;tell('已在公开榜单核对到本次修改。');
      }
    }
-   if(conflicts)announce('同一时点有其他设备提交的版本，请重新打开编辑链接核对。');
-   else if(pending.size)announce('编辑模式 · '+pending.size+' 个时点待同步，表格仍显示已发布的票数。');
-   else announce(synced?'编辑模式 · 修改已同步至公开榜单':'编辑模式 · 请勿公开编辑链接，分享榜单请用上方复制按钮');
+   // Replay the ancestry of each unconfirmed item against the published revision.
+   for(const item of items){
+     if(item.status==='confirmed')continue;
+     const s=item.op.slot,base=version(s);
+     let cur=item;
+     while(cur&&cur.op.prev!==base&&cur.status!=='confirmed')cur=journal.get(cur.op.prev);
+     if(!cur||cur.status==='confirmed'){
+       if(item.status!=='conflict')save(item,'conflict');
+       conflicts++;continue;
+     }
+     if(item.status==='conflict')save(item,'queued');
+     pending.set(s,item);
+   }
+   el('edit-log').hidden=!items.length;
+   choice.replaceChildren(...items.reverse().map(({op,status})=>new Option(op.slot.slice(5,16)+' · '+states[status],op.id)));
+   if(journal.has(old))choice.value=old;
+   showItem();
+   const message=conflicts?'存在版本冲突，请从本机修改记录核对票数后再编辑。':
+     pending.size?pending.size+' 个时点待同步，表格仍显示已发布的票数。':
+     synced?'修改已同步至公开榜单':'请勿公开编辑链接，分享榜单请用上方复制按钮';
+   announce('编辑模式 · '+message+(storageIssue?' 浏览器存储不可用，请下载加密修改单。':''));
  }
  day.min=D.start.slice(0,10);
  first.innerHTML=second.innerHTML=D.groups.names.map((name,i)=>'<option value="'+i+'">'+esc(name)+'</option>').join('');
@@ -1809,13 +1996,13 @@ async function openEditChannel(secret) {
      count.value=String(values?.[i]?.[1]??'');
    };
    fill(0,first,a);fill(1,second,b);
-   el('edit-origin').textContent=wait?'待同步 · 下方显示已提交内容':(row?.status||'尚无记录')+(good(row)?' · '+row.top.map(p=>p.name+' '+n(p.votes)).join(' / '):' · 可补录两组票数');
+   el('edit-origin').textContent=wait?states[wait.status]+' · 下方显示本机修改':(row?.status||'尚无记录')+(good(row)?' · '+row.top.map(p=>p.name+' '+n(p.votes)).join(' / '):' · 可补录两组票数');
    el('edit-remove').hidden=!values;
    el('edit-restore').hidden=!(wait||row?.status?.startsWith('手动'));
    el('edit-submit').textContent=values?'保存修改':'新增记录';
-   file.hidden=true;backup=null;
+   file.hidden=true;backup=null;retry.hidden=!wait;
    if(wait)saveBackup(wait.data,wait.op);
-   tell(wait?'尚未收到 Git 同步确认。':'');gap();
+   tell(wait?(wait.status==='queued'?'尚未发出，请重试发送。':'尚未收到 Git 同步确认。'):'');gap();
  }
  function times(at){
    let html='';
@@ -1832,41 +2019,52 @@ async function openEditChannel(secret) {
    day.max=beijing(lastTime()).slice(0,10);
    day.value=s.slice(0,10);times(hm(s));modal.showModal();
  }
- el('manage-top').onclick=()=>edit(D.hourly.at(-1)?.slot||beijing(lastTime()));
+ el('manage-top').onclick=()=>edit(pending.keys().next().value||D.hourly.at(-1)?.slot||beijing(lastTime()));
  el('hour-scroll').addEventListener('click',ev=>{
    const btn=ev.target.closest('button[data-edit-slot]');if(btn)edit(btn.dataset.editSlot);
  });
  day.onchange=()=>times(clock.value);clock.onchange=loadPoint;
  a.oninput=b.oninput=gap;
  el('edit-close').onclick=()=>modal.close();
- async function exchange(text,probe){
-   const opts={redirect:'error',referrerPolicy:'no-referrer',credentials:'omit',cache:'no-store'};
-   const r=await fetch(endpoint,{...opts,signal:AbortSignal.timeout(12000),method:'POST',headers:{'Content-Type':'text/plain;charset=UTF-8'},
-    body:JSON.stringify({topic:channel.topic,title:probe?'Toptap-Minlee edit connection check':'Toptap-Minlee encrypted update',message:text})});
-   if(!r.ok)throw Error('中转服务返回 '+r.status);
-   const ack=await r.json();
-   if(ack.event!=='message'||ack.topic!==channel.topic||ack.message!==text||!ack.id)throw Error('没有收到有效回执');
-   const q=await fetch(endpoint+channel.topic+'/json?poll=1&id='+encodeURIComponent(ack.id),{...opts,signal:AbortSignal.timeout(9000)});
-   if(!q.ok||!(await q.text()).split('\n').some(s=>{try{const v=JSON.parse(s);return v.id===ack.id&&v.message===text}catch{return false}}))throw Error('未能回读本次提交');
+ async function deliver(item){
+   let sent=false;
+   try{
+     await exchange(item.data,false);
+     save(item,'sent');sent=true;
+   }catch{}
+   progress();loadPoint();
+   const warning=item.saved?'':'浏览器未能持久保存，请立即下载加密修改单。';
+   tell((sent?'中转已回读。等待维护端核验并同步至 GitHub。':'未取得中转回执。'+(item.saved?'本机已保存，可重试发送或下载加密修改单。':''))+warning,!sent||!!warning);
+   return sent;
  }
+ retry.onclick=async()=>{
+   if(busy||!loaded||!pending.has(loaded))return;
+   setBusy(true);tell('正在重发已保存的修改…');
+   try{
+     const list=[];
+     for(let item=pending.get(loaded);item&&item.status!=='confirmed';item=journal.get(item.op.prev)){
+       list.push(item);if(item.op.prev===version(loaded))break;
+     }
+     for(const item of list.reverse())if(!await deliver(item))break;
+   }finally{setBusy(false)}
+ };
  async function send(change){
    if(busy)return;
    if(!day.value||!clock.value||loaded!==slot())return tell('请先选择有效日期和时点。',true);
    if(held!==activeVersion(loaded))return tell('此记录已变化，请重新选择时间核对。',true);
+   if(pending.get(loaded)?.status==='queued')return tell('本时点有未发出的修改，请先点「重试发送」。',true);
    const op={slot:loaded,change,prev:held,id:crypto.randomUUID(),time:Date.now()};
    try{channel.apply(D,{edits:{},versions:{[loaded]:held}},op)}catch(e){return tell(e.message,true)}
    if(change===null&&!confirm('确定删除 '+stamp(loaded)+' 的前两名记录？相关增量将显示暂缺，原始 13 组记录仍会保留。'))return;
    if(change==='restore'&&!confirm('恢复 '+stamp(loaded)+' 原始采集结果？手动修改会撤销。'))return;
    setBusy(true);tell('正在加密并核对提交…');file.hidden=true;
    try{
-     const text=await channel.seal(op);
-     saveBackup(text,op);
-     await exchange(text,false);
-     remember({data:text,op,base:D.revisions?.[loaded]||'0'});
-     loadPoint();progress();tell('中转已回读。等待本机在采集周期内同步至 GitHub，确认后表格会自动更新。');
-   }catch(e){
-     const reason=/^中转服务返回 \d+$/.test(e.message)?e.message:'没有取得中转回执';
-     tell(reason+'，尚未确认同步。'+(backup?'请下载加密修改单，12 小时内发给维护者放入本机「修改单收件箱」。':'请检查浏览器的加密支持。'),true);
+     const item={op,data:await channel.seal(op)};
+     save(item,'queued');saveBackup(item.data,op);
+     progress();
+     await deliver(item);
+   }catch{
+     tell('未确认同步。请检查浏览器的加密和存储支持。',true);
    }finally{setBusy(false)}
  }
  form.onsubmit=e=>{e.preventDefault();send([[Number(first.value),readCount(a)],[Number(second.value),readCount(b)]])};
@@ -1883,9 +2081,20 @@ async function openEditChannel(secret) {
    finally{setBusy(false)}
  };
  try{
-   for(const key of Object.keys(sessionStorage).filter(k=>k.startsWith(prefix))){
-     const data=sessionStorage.getItem(key);
-     try{const op=await channel.open(data);if(op.slot&&op.time>Date.now()-43200000)pending.set(op.slot,{op,data,base:op.prev})}catch{}
+   for(const key of Object.keys(localStorage).filter(k=>k.startsWith(prefix))){
+     try{
+       const {data,status}=JSON.parse(localStorage.getItem(key)),op=await channel.open(data);
+       if(!op.slot||key!==prefix+op.id||!Object.hasOwn(states,status))throw Error();
+       journal.set(op.id,{op,data,status,saved:true});
+     }catch{storageIssue=true}
+   }
+ }catch{storageIssue=true}
+ try{
+   for(const key of Object.keys(sessionStorage).filter(k=>k.startsWith('tm-board-pending-v1:'))){
+     try{
+       const data=sessionStorage.getItem(key),op=await channel.open(data);
+       if(op.slot&&!journal.has(op.id))save({op,data},'queued');
+     }catch{}
    }
  }catch{}
  progress();window.checkManualSync=progress;
