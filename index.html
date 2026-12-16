@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="color-scheme" content="light">
 <meta name="referrer" content="no-referrer">
-<title>Toptap Minle</title>
+<title>Toptap-Minlee</title>
 <meta name="theme-color" content="#fff">
 <style>
 :root{--paper:#fff;--card:#fff;--ink:#161616;--muted:#666;--line:#f5f5f5;--second:var(--ink);--danger:#111;--digits:'Avenir Next','Bahnschrift','Segoe UI','PingFang SC','Microsoft YaHei',sans-serif}
@@ -327,7 +327,7 @@ body:has(dialog[open]){overflow:hidden}
  <div class="brand"><svg class="sweet" viewBox="0 0 96 80" aria-hidden="true">
  <defs><linearGradient id="wrap"><stop stop-color="#9765e7"/><stop offset=".5" stop-color="#c4a2ff"/><stop offset="1" stop-color="#73c6ff"/></linearGradient><radialGradient id="sugar" cx=".3" cy=".15" r=".95"><stop stop-color="#efe0ff"/><stop offset=".45" stop-color="#b6bfff"/><stop offset="1" stop-color="#8352d6"/></radialGradient><clipPath id="sweetCore"><circle r="25" cx="48" cy="40"/></clipPath></defs>
  <g transform="rotate(-27 48 40)"><path fill="url(#wrap)" stroke="white" stroke-width="2" stroke-linejoin="round" d="M29 40 7 22Q3 20 3 25L6 35 2 41 7 48 4 57Q4 61 9 58ZM67 40 89 22Q93 20 93 25L90 35 94 41 89 48 92 57Q92 61 87 58Z"/><path d="m6 35 18 5L7 48m83-13-18 5 17 8" stroke="#624aa7" opacity=".35" stroke-width="2" fill="none"/>
- <circle r="26" cx="48" cy="40" fill="url(#sugar)" stroke="#fff" stroke-width="2"/><g clip-path="url(#sweetCore)" fill="none" stroke="#82d6ff" stroke-width="9"><path d="M10 36Q45 50 42 6M24 63Q60 62 60 10M44 72Q69 68 76 27"/></g><path d="M32 36q3-11 15-12" fill="none" stroke="white" opacity=".85" stroke-linecap="round" stroke-width="5"/></g><path fill="#fff" d="m15 7 3 9 9 3-9 3-3 9-3-9-9-3 9-3zm62 48 2 6 6 2-6 2-2 6-2-6-6-2 6-2z"/></svg><span>Toptap Minle</span></div>
+ <circle r="26" cx="48" cy="40" fill="url(#sugar)" stroke="#fff" stroke-width="2"/><g clip-path="url(#sweetCore)" fill="none" stroke="#82d6ff" stroke-width="9"><path d="M10 36Q45 50 42 6M24 63Q60 62 60 10M44 72Q69 68 76 27"/></g><path d="M32 36q3-11 15-12" fill="none" stroke="white" opacity=".85" stroke-linecap="round" stroke-width="5"/></g><path fill="#fff" d="m15 7 3 9 9 3-9 3-3 9-3-9-9-3 9-3zm62 48 2 6 6 2-6 2-2 6-2-6-6-2 6-2z"/></svg><span>Toptap-Minlee</span></div>
  <div class="export">
   <a class="source" href="https://www.thaiupdate.info/final-iconic-couple-award-bl/" target="_blank" rel="noopener noreferrer">原始投票页<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M5 19 19 5M6 5h13v13"/></svg></a>
   <button type="button" class="sheet-link" id="copy-link">复制分享链接</button>
@@ -380,7 +380,7 @@ const el=id=>document.getElementById(id), esc=s=>String(s??'').replace(/[&<>"']/
 const icons={reload:'M20 10A8 8 0 1 0 19 16M20 4v6h-6',copy:'M9 8h11v13H9zM15 5V3H4v13h2',image:'M3 4h18v16H3zM3 17l5-5 4 4 3-3 6 6M16 8h1v1h-1z',save:'M12 3v12m-5-5 5 5 5-5M4 16v5h16v-5',close:'M5 5l14 14M5 19 19 5',send:'M3 11 21 3l-7 18-3-8zm8 2L21 3'};
 const icon=k=>'<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="'+icons[k]+'"/></svg>';
 const n=x=>Number.isFinite(x)?x.toLocaleString('en-US'):'—',signed=x=>Number.isFinite(x)?(x>0?'+':'')+n(x):'—';
-const supported=name=>/^toptap\s+minlee?$/i.test(String(name).trim());
+const supported=name=>/^toptap(?:\s+|-)minlee?$/i.test(String(name).trim());
 const supporter=name=>supported(name)?' support':'';
 const stamp=t=>t?String(t).slice(5,16):'—', hm=t=>t?String(t).slice(11,16):'—';
 const ms=t=>Date.parse(String(t).replace(' ','T')+'+08:00');
@@ -416,7 +416,7 @@ function textOf(r,k,format='fan'){
  const rank=i=>i?'②':'①';
  if(format==='names'){
    const names=r.top.map((p,i)=>rank(i)+' '+p.name+'：'+p.votes+'票'+(trial?'':'（'+unit+' '+change(p)+'）'));
-   return ['🍬 Toptap Minle',head,...names,'差额：'+r.gap+'票'+(Number.isFinite(r.gapDelta)&&!trial?'（'+chg(r.gapDelta)+'）':''),r.changed&&!trial?'前二名次有变动':''].filter(Boolean).join('\n');
+   return ['🍬 Toptap-Minlee',head,...names,'差额：'+r.gap+'票'+(Number.isFinite(r.gapDelta)&&!trial?'（'+chg(r.gapDelta)+'）':''),r.changed&&!trial?'前二名次有变动':''].filter(Boolean).join('\n');
  }
  if(format==='short'){
    const brief=r.top.map((p,i)=>rank(i)+p.votes+(trial?'':'（'+change(p)+'）')).join('  ');
@@ -647,7 +647,7 @@ function poster(r,k){
  ctx.beginPath();ctx.arc(0,0,26,0,2*Math.PI);ctx.fillStyle=orb;ctx.fill();ctx.strokeStyle='#fff';ctx.lineWidth=2;ctx.stroke();ctx.clip();
  for(const x of [-25,-5,15]){ctx.beginPath();ctx.moveTo(x,-25);ctx.quadraticCurveTo(x+17,0,x-12,25);ctx.strokeStyle='#b7eeff';ctx.lineWidth=9;ctx.stroke()}
  ctx.restore();
- word('Toptap Minle',174,86,48,ink,700,'left',sans,565);
+ word('Toptap-Minlee',174,86,48,ink,700,'left',sans,565);
  word('THAI UPDATE  /  2026',1010,83,26,muted,700,'right',nums);
  line(66,126,1010,126,'#ddd');
  word('BL 组合决赛 · '+labelOf(r,k),66,219,59,ink,700);
