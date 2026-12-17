@@ -574,14 +574,14 @@ body{
             linear-gradient(116deg,#e8dfff,#e9eeff 52%,#d9f3ff) top / 100% 415px no-repeat,var(--paper);
 }
 .wrap{width:min(1180px,93%);max-width:none}
-/* Place the click effect on the paper, below the cards and their controls. */
+/* Both pointer effects stay on the paper behind the cards and controls. */
 body{isolation:isolate}
-.candy-pop{
+.candy-pop,.candy-trail{
  position:fixed;inset:0;width:100%;height:100%;overflow:hidden;z-index:-1;
  pointer-events:none;user-select:none;contain:strict;
 }
 .candy-pop>g{transform-origin:0 0;transform-box:view-box}
-@media(prefers-reduced-motion:reduce),(forced-colors:active),print{.candy-pop{display:none}}
+@media(prefers-reduced-motion:reduce),(forced-colors:active),print{.candy-pop,.candy-trail{display:none}}
 .mast{min-height:104px;border:0;position:relative}
 .brand{gap:13px;font:750 clamp(27px,2.5vw,33px)/1.25 'Avenir Next','Segoe UI',sans-serif;letter-spacing:-1.1px;color:#4a359c}
 .brand>span,.fan-ink{color:#5142aa}
@@ -1150,6 +1150,152 @@ footer.flex{padding:22px 4px calc(32px + env(safe-area-inset-bottom,0px));color:
   });
  }
  const blank=target=>target?.matches('html,body,.wrap,main,.mast,footer.flex');
+ // The pointer draws only on the exposed paper. No polling or canvas at rest.
+function installCandyTrail(enabled,blank){
+ const rand=(min,max)=>min+(max-min)*Math.random();
+ const star=new Path2D('M0 -9 Q1 -1 7 0 Q1 1 0 9 Q-1 1 -7 0 Q-1 -1 0 -9Z');
+ const wrap=new Path2D('M-4 -2L-11 -6L-10 -2L-12 0L-10 2L-11 6L-4 2Z M4 -2L11 -6L10 -2L12 0L10 2L11 6L4 2Z');
+ const line=[],bits=[];
+ let canvas,ctx,frame=0,previous,latest,travel=0,next=0,sequence=0;
+ let w,h,vw,vh,ratio;
+ function stop(){
+  if(frame)cancelAnimationFrame(frame);
+  canvas?.remove();
+  canvas=ctx=previous=latest=null;
+  line.length=bits.length=frame=travel=next=sequence=0;
+ }
+ function mount(){
+  // A moving tile bounds the backing store even on an ultrawide or HiDPI display.
+  vw=document.documentElement.clientWidth;vh=innerHeight;
+  w=Math.min(640,vw);h=Math.min(640,vh);ratio=Math.min(devicePixelRatio||1,2);
+  canvas=document.createElement('canvas');
+  canvas.className='candy-trail';canvas.setAttribute('aria-hidden','true');
+  canvas.width=Math.ceil(w*ratio);canvas.height=Math.ceil(h*ratio);
+  canvas.style.width=w+'px';canvas.style.height=h+'px';
+  ctx=canvas.getContext('2d');
+  if(!ctx){stop();return false}
+  ctx.lineJoin=ctx.lineCap='round';
+  document.body.append(canvas);
+  return true;
+ }
+ function sprinkle(p){
+  const candy=sequence%11===6,glint=sequence%3===0;
+  bits.push({...p,candy,glint,size:candy?rand(.8,1):glint?rand(.58,1.02):rand(1.1,2.4),
+   color:sequence%2?'#9774ef':'#47b5f2',dx:rand(-21,21),dy:rand(-32,-13),
+   spin:rand(-.8,.8),life:candy?730:rand(400,650)});
+  sequence++;
+  next=p.s+rand(12,18);
+ }
+ function sample(p,now){
+  const dist=Math.hypot(p.x-previous.x,p.y-previous.y);
+  if(dist<1)return;
+  const count=Math.ceil(dist/5);
+  for(let i=1;i<=count;i++){
+   const u=i/count;
+   const point={x:previous.x+(p.x-previous.x)*u,y:previous.y+(p.y-previous.y)*u,
+    t:now-(1-u)*Math.max(0,Math.min(32,now-previous.t)),s:travel+u*dist};
+   line.push(point);
+   if(point.s>=next)sprinkle(point);
+  }
+  travel+=dist;
+  previous={...p,t:now};
+ }
+ function ribbon(now,side,color){
+  // A small displacement along the normal lets the two threads wind around
+  // the actual mouse path and meet just behind the tip.
+  let from;
+  ctx.strokeStyle=color;
+  for(let i=0;i<line.length;i++){
+   const p=line[i],a=line[Math.max(0,i-2)],b=line[Math.min(line.length-1,i+2)];
+   const dx=b.x-a.x,dy=b.y-a.y,len=Math.hypot(dx,dy)||1;
+   const age=(now-p.t)/350,back=travel-p.s;
+   const strength=Math.max(0,1-Math.max(age,back/235));
+   const shift=side*Math.sin(p.s*.049+age*2.3)*Math.min(6,back*.14);
+   const x=p.x-shift*dy/len,y=p.y+shift*dx/len;
+   if(from){
+    ctx.globalAlpha=strength*(side ? .71 : .09);
+    ctx.lineWidth=(side ? 2.4 : 10)*strength+.15;
+    ctx.beginPath();ctx.moveTo(from.x,from.y);ctx.lineTo(x,y);ctx.stroke();
+   }
+   from={x,y};
+  }
+ }
+ function sweet(){
+  const sugar=ctx.createLinearGradient(-9,-5,9,5);
+  sugar.addColorStop(0,'#9a6af5');sugar.addColorStop(.48,'#b3a5ff');sugar.addColorStop(1,'#42c6ff');
+  ctx.fillStyle=sugar;ctx.strokeStyle='white';ctx.lineWidth=1.35;
+  ctx.fill(wrap);ctx.stroke(wrap);
+  ctx.beginPath();ctx.arc(0,0,6.6,0,Math.PI*2);ctx.fill();ctx.stroke();
+  ctx.strokeStyle='#8063dc';ctx.lineWidth=1.9;
+  ctx.beginPath();ctx.moveTo(-2,5);ctx.quadraticCurveTo(3,2,2,-5);ctx.stroke();
+  ctx.strokeStyle='white';ctx.lineWidth=1.5;
+  ctx.beginPath();ctx.arc(0,0,4.2,3.45,4.44);ctx.stroke();
+ }
+ function particle(p,now){
+  const u=(now-p.t)/p.life;
+  const shine=Math.min(1,u*8)*(1-u*u);
+  ctx.save();
+  ctx.translate(p.x+p.dx*u,p.y+p.dy*u);
+  ctx.rotate(p.spin+u*(p.spin>0?1:-1));
+  ctx.globalAlpha=shine;
+  ctx.fillStyle=p.color;
+  const size=p.size*(.55+.45*shine);
+  if(p.candy||p.glint){
+   ctx.scale(size,size);
+   if(p.candy)sweet();
+   else{ctx.strokeStyle='#fff';ctx.lineWidth=2;ctx.stroke(star);ctx.fill(star)}
+  }else{
+   ctx.beginPath();ctx.arc(0,0,size,0,Math.PI*2);ctx.fill();
+  }
+  ctx.restore();
+ }
+ function paint(now){
+  frame=0;
+  if(latest){sample(latest,now);latest=null}
+  const expired=(p,ms)=>now-p.t>=ms||travel-p.s>275;
+  while(line.length&&expired(line[0],350))line.shift();
+  for(let i=bits.length-1;i>=0;i--)if(expired(bits[i],bits[i].life))bits.splice(i,1);
+  if(!line.length&&!bits.length)return stop();
+  const left=Math.round(Math.max(0,Math.min(vw-w,previous.x-w/2)));
+  const top=Math.round(Math.max(0,Math.min(vh-h,previous.y-h/2)));
+  canvas.style.transform='translate('+left+'px,'+top+'px)';
+  ctx.setTransform(ratio,0,0,ratio,-left*ratio,-top*ratio);
+  ctx.clearRect(left,top,w+1,h+1);
+  ribbon(now,0,'#908fff');ribbon(now,-1,'#9567ed');ribbon(now,1,'#39b7f2');
+  for(const p of bits)particle(p,now);
+  const glow=1-(now-previous.t)/180;
+  if(glow>0){
+   ctx.save();
+   ctx.translate(previous.x,previous.y);ctx.rotate(.25*Math.sin(travel*.04));
+   ctx.scale(.87*glow,.87*glow);ctx.globalAlpha=glow;
+   ctx.fillStyle='#fff';ctx.strokeStyle='#9681f7';ctx.lineWidth=1.5;
+   ctx.stroke(star);ctx.fill(star);ctx.restore();
+  }
+  frame=requestAnimationFrame(paint);
+ }
+ window.addEventListener('pointermove',e=>{
+  if(!enabled.matches||e.pointerType!=='mouse'||!e.isPrimary||e.buttons||!blank(e.target)){
+   if(previous)stop();
+   return;
+  }
+  const p={x:e.clientX,y:e.clientY,t:performance.now()};
+  if(!previous||Math.hypot(p.x-previous.x,p.y-previous.y)>145){
+   if(previous)stop();
+   previous=p;return;
+  }
+  if(!canvas&&!mount())return;
+  latest=p;
+  if(!frame)frame=requestAnimationFrame(paint);
+ },{passive:true});
+ for(const name of ['pointerdown','pointercancel','blur','resize','pagehide','scroll'])
+  window.addEventListener(name,stop,{passive:true});
+ document.documentElement.addEventListener('pointerleave',stop);
+ document.addEventListener('visibilitychange',stop);
+ enabled.addEventListener?.('change',stop);
+}
+
+
+ if(window.Path2D)installCandyTrail(enabled,blank);
  let start;
  window.addEventListener('pointerdown',e=>{
   start=enabled.matches&&e.isPrimary&&e.pointerType==='mouse'&&e.button===0&&blank(e.target)?[e.clientX,e.clientY]:null;
