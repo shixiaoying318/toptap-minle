@@ -574,6 +574,14 @@ body{
             linear-gradient(116deg,#e8dfff,#e9eeff 52%,#d9f3ff) top / 100% 415px no-repeat,var(--paper);
 }
 .wrap{width:min(1180px,93%);max-width:none}
+/* Place the click effect on the paper, below the cards and their controls. */
+body{isolation:isolate}
+.candy-pop{
+ position:fixed;inset:0;width:100%;height:100%;overflow:hidden;z-index:-1;
+ pointer-events:none;user-select:none;contain:strict;
+}
+.candy-pop>g{transform-origin:0 0;transform-box:view-box}
+@media(prefers-reduced-motion:reduce),(forced-colors:active),print{.candy-pop{display:none}}
 .mast{min-height:104px;border:0;position:relative}
 .brand{gap:13px;font:750 clamp(27px,2.5vw,33px)/1.25 'Avenir Next','Segoe UI',sans-serif;letter-spacing:-1.1px;color:#4a359c}
 .brand>span,.fan-ink{color:#5142aa}
@@ -971,6 +979,195 @@ footer.flex{padding:22px 4px calc(32px + env(safe-area-inset-bottom,0px));color:
 <script>window.HOSTED=true;</script><script src="data.js"></script>
 <script>
 'use strict';
+// Decorative lettering only. The board and its controls never receive a new hit area.
+(()=>{
+ if(!window.matchMedia||!window.Element?.prototype.animate)return;
+ const enabled=matchMedia('(min-width: 960px) and (any-pointer: fine) and (any-hover: hover) and (prefers-reduced-motion: no-preference) and (forced-colors: none)');
+ const word='ToptapMinlee';
+ // Rounded, single-stroke sugar lettering. Widths include the air between letters.
+ const letters={
+  T:[28,'M5 8Q14 7 23 8M14 8V31'],
+  o:[25,'M12 15C1 15 3 32 12 32S23 15 12 15Z'],
+  p:[25,'M5 15V40M5 24C5 12 20 12 20 23C20 34 8 34 5 27'],
+  t:[19,'M8 9V26Q8 33 15 31M4 17L15 16'],
+  a:[25,'M20 16V31M20 22C19 12 5 13 5 24C5 35 18 34 20 25'],
+  M:[33,'M5 31L6 8Q6 6 8 9L16 22Q16.5 23 17 22L25 9Q27 6 27 8L28 31'],
+  i:[12,'M6 16V31M6 6L6 6.1'],
+  n:[25,'M5 16V31M5 23C6 14 20 10 20 23V31'],
+  l:[12,'M6 7V31'],
+  e:[24,'M6 24L18 22Q21 21 18 17C12 11 3 17 5 26Q8 36 19 30']
+ };
+ const rand=(a,b)=>a+Math.random()*(b-a);
+ const fit=(n,a,b)=>a>b?(a+b)/2:Math.max(a,Math.min(b,n));
+ const live=new Set();
+ const clear=()=>{for(const layer of live)layer.remove(); live.clear()};
+ const svg=(parent,tag,attrs={})=>{
+  const item=document.createElementNS('http://www.w3.org/2000/svg',tag);
+  for(const [key,value] of Object.entries(attrs))item.setAttribute(key,value);
+  parent.append(item);
+  return item;
+ };
+ const pose=(x,y,angle,sx,sy=sx)=>'translate('+x+'px,'+y+'px) rotate('+angle+'deg) scale('+sx+','+sy+')';
+ function lettering(layer,c,hue){
+  const [w,d]=letters[c];
+  const item=svg(layer,'g',{'data-letter':c});
+  const path=svg(item,'g',{transform:'translate('+(-w/2)+' -21)',fill:'none','stroke-linecap':'round','stroke-linejoin':'round'});
+  // White sticker edge, deep underside, then a glint along the top of the candy.
+  svg(path,'path',{d,stroke:'white','stroke-width':10.4});
+  svg(path,'path',{d,stroke:'hsl('+hue+' 70% 53%)','stroke-width':7.1});
+  svg(path,'path',{d,stroke:'hsl('+hue+' 89% 68%)','stroke-width':5.6,transform:'translate(0 -.7)'});
+  svg(path,'path',{d,stroke:'white','stroke-width':1.25,opacity:.48,transform:'translate(-.6 -2)'});
+  return item;
+ }
+ // Choose a one-line wave, a pair of arcs, or upright letters in a winding
+ // column in a narrow margin. The entire name stays within the visible paper.
+ function layout(x,y,target){
+  const W=document.documentElement.clientWidth,H=innerHeight;
+  const box=document.querySelector('.wrap').getBoundingClientRect();
+  const side=x<box.left||x>box.right;
+  let left=x<box.left?0:box.right,right=x<box.left?box.left:W;
+  if(!side){
+   const head=target.matches('.mast'),foot=target.matches('footer');
+   left=head?target.querySelector('.brand').getBoundingClientRect().right:box.left;
+   right=head?target.querySelector('.export').getBoundingClientRect().left:box.right;
+   if(foot){
+    for(const child of target.children){
+     const r=child.getBoundingClientRect();
+     if(r.right<=x)left=Math.max(left,r.right);
+     if(r.left>=x)right=Math.min(right,r.left);
+    }
+   }
+  }
+  const room=right-left;
+  if(room<16||H<170)return;
+  const column=side&&room<87;
+  const rows=side&&room<224&&!column?2:1;
+  const groups=rows===2?[word.slice(0,6),word.slice(6)]:[word];
+  const width=s=>[...s].reduce((n,c)=>n+letters[c][0],0);
+  const maxWidth=Math.max(...groups.map(width));
+  const phase=rand(0,Math.PI*2),tilt=rand(-.12,.12);
+  const direction=y<125?1:-1;
+  const points=[];
+  if(column){
+   const scale=Math.min(.76,room/51,(H-16)/490);
+   const dy=40*scale,top=fit(y-5.5*dy+direction*20,21*scale,H-11*dy-24*scale);
+   const amplitude=Math.max(0,Math.min(room*.20,(room-36*scale-2)/2));
+   for(let i=0;i<word.length;i++)points.push({
+    x:(left+right)/2+Math.sin(phase+i*.59)*amplitude,y:top+i*dy,angle:rand(-10,10),scale
+   });
+  }else{
+   const gap=!side&&!target.matches('.mast,footer');
+   if(room<60)return;
+   const scale=Math.min(gap ? .58 : 1.18,(room-10)/(maxWidth+10));
+   const radius=(maxWidth/2+4)*scale;
+   const mid=fit(x,left+radius+4,right-radius-4);
+   const half=scale*(rows===2?60:38);
+   let cy=fit(y+direction*rand(40,62),half+6,H-half-6);
+   if(!side){
+    const bounds=target.getBoundingClientRect();
+    cy=fit(y,bounds.top+24*scale,bounds.bottom-24*scale);
+    if(gap){
+     for(const child of target.children){
+      const r=child.getBoundingClientRect();
+      if(r.height&&r.bottom<=y)cy=Math.max(cy,r.bottom+23*scale);
+      if(r.height&&r.top>=y)cy=Math.min(cy,r.top-23*scale);
+     }
+    }
+   }
+   groups.forEach((line,row)=>{
+    let pen=-width(line)/2;
+    [...line].forEach((c,j)=>{
+     const w=letters[c][0],u=j/(line.length-1);
+     const wave=phase+u*4.6+row*1.5;
+     const rise=gap?0:Math.sin(wave)*6+tilt*(pen+w/2)*.48;
+     points.push({x:mid+(pen+w/2)*scale,y:cy+((row-(rows-1)/2)*47+rise)*scale,
+      angle:(gap?0:Math.cos(wave)*8)+rand(-4,4),scale});
+     pen+=w;
+    });
+   });
+  }
+  return {points,direction,left,right,H};
+ }
+ function pop(x,y,target){
+  const shape=layout(x,y,target);
+  if(!shape)return;
+  const {points,direction,left,right,H}=shape;
+  if(live.size>=3){const first=live.values().next().value;first.remove();live.delete(first)}
+  const layer=svg(document.body,'svg',{class:'candy-pop','aria-hidden':'true',focusable:'false','data-word':word});
+  live.add(layer);
+  const dispose=()=>{live.delete(layer);layer.remove()};
+  // A tiny flash at the point of contact, then the letters travel independently.
+  const star=(color)=>svg(layer,'path',{d:'M0 -8Q1 -1 6 0Q1 1 0 8Q-1 1 -6 0Q-1 -1 0 -8Z',
+   fill:color,stroke:'white','stroke-width':1.1});
+  for(let j=0;j<6;j++){
+   const a=(j+Math.random()*.55)*Math.PI/3,r=rand(18,43);
+   const spark=star(j%2?'#8e69ef':'#48b5f9');
+   const to=(t,s)=>pose(fit(x+t*r*Math.cos(a),left+2,right-2),y+t*r*Math.sin(a),a*40+t*55,s);
+   spark.animate([{transform:to(0,0)},{transform:to(.64,rand(.65,1.16)),offset:.4},{transform:to(1,.16),opacity:0}],
+    {duration:rand(370,570),fill:'both',easing:'ease-out'});
+  }
+  // Little four-point glints echo the wrapped candy in the masthead.
+  if(right-left>=87&&!target.matches('main,footer')){
+   for(const [i,sign,color] of [[1,-1,'#9e78ef'],[9,1,'#5da9f4']]){
+    const p=points[i],size=Math.min(1.13,p.scale*1.25);
+    const twinkle=(a,k)=>pose(p.x,p.y+sign*32*p.scale,a,k*size);
+    star(color).animate([
+     {transform:twinkle(-30,0)},{transform:twinkle(4,1),offset:.34},
+     {transform:twinkle(25,.58),offset:.69},{transform:twinkle(70,0)}
+    ],{delay:720+i*47,duration:740,fill:'both',easing:'ease-in-out'});
+   }
+  }
+  points.forEach((p,i)=>{
+   const glyph=lettering(layer,word[i],268-66*i/(word.length-1));
+   const sway=rand(-34,34),spin=rand(-50,50),lift=direction*rand(26,64);
+   const s=p.scale,drift=rand(-22,22);
+   const frame=(offset,dx,dy,angle,sx,sy=sx,opacity=1,easing='ease-in-out')=>{
+    const inset=offset<.19||offset>.8 ? 21*s*sx : 1;
+    const px=fit(dx,left+inset,right-inset),py=fit(dy,22*s*sy,H-24*s*sy);
+    return {offset,transform:pose(px,py,angle,s*sx,s*sy),opacity,easing};
+   };
+   // Sample a sideways curl and a ballistic arc with continuous velocity.
+   // The letters then squash, rebound and rest together before drifting off.
+   const path=[];
+   for(let step=0;step<=10;step++){
+    const t=step/10,arc=4*t*(1-t);
+    const tx=x+(p.x-x)*t+sway*arc*(1.2-t);
+    const ty=y+(p.y-y)*t+lift*arc;
+    const size=.07+.93*(1-(1-t)**4)+.12*arc;
+    path.push(frame(.18*t,tx,ty,p.angle+(spin-p.angle)*(1-t)-spin*.8*arc,
+     size,size*(1+.1*arc),Math.min(1,4*t),'linear'));
+   }
+   path.push(
+    frame(.20,p.x,p.y-direction*3,p.angle,1.11,.82,1,'ease-out'),
+    frame(.245,p.x+drift*.16,p.y+lift*.17,p.angle*.62,.96,1.08,1,'ease-in'),
+    frame(.29,p.x,p.y,p.angle,1),
+    frame(.79,p.x,p.y+direction*3,p.angle+2,1),
+    frame(.87,p.x+drift*.28,p.y+direction*10,p.angle-spin*.16,1.06,1.06,1,'ease-in'),
+    frame(1,p.x+drift,p.y+lift*1.33,p.angle+spin,.28,.28,0)
+   );
+   const motion=glyph.animate(path,{duration:2040,delay:i*53+rand(0,12),fill:'both'});
+   if(i===word.length-1)motion.onfinish=motion.oncancel=dispose;
+  });
+ }
+ const blank=target=>target?.matches('html,body,.wrap,main,.mast,footer.flex');
+ let start;
+ window.addEventListener('pointerdown',e=>{
+  start=enabled.matches&&e.isPrimary&&e.pointerType==='mouse'&&e.button===0&&blank(e.target)?[e.clientX,e.clientY]:null;
+ },{passive:true});
+ window.addEventListener('click',e=>{
+  const at=start;
+  start=null;
+  if(!at||!enabled.matches||e.defaultPrevented||e.detail===0||e.button!==0||!blank(e.target))return;
+  if(e.ctrlKey||e.metaKey||e.altKey||e.shiftKey||Math.hypot(e.clientX-at[0],e.clientY-at[1])>5)return;
+  if(document.querySelector('dialog[open]')||!getSelection().isCollapsed)return;
+  pop(e.clientX,e.clientY,e.target);
+ },{passive:true});
+ enabled.addEventListener?.('change',clear);
+ window.addEventListener('pagehide',clear);
+ window.addEventListener('resize',clear,{passive:true});
+})();
+
+
 const el=id=>document.getElementById(id), esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const icons={reload:'M20 10A8 8 0 1 0 19 16M20 4v6h-6',copy:'M9 8h11v13H9zM15 5V3H4v13h2',image:'M3 4h18v16H3zM3 17l5-5 4 4 3-3 6 6M16 8h1v1h-1z',close:'M5 5l14 14M5 19 19 5',send:'M3 11 21 3l-7 18-3-8zm8 2L21 3'};
 const icon=k=>'<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="'+icons[k]+'"/></svg>';
