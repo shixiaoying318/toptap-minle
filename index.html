@@ -1073,7 +1073,7 @@ function reportBoard(){
  const ready=complete(r);
  let html='';
  if(good(r)){
-   html='<div class="period-head"><span>期末排名</span><span>本时段增量</span><span>期末票数</span></div>';
+   html='<div class="period-head"><span>期末排名</span><span>区间增量</span><span>期末票数</span></div>';
    html+=r.top.map((p,i)=>'<div class="racer'+supporter(p.name)+'"><div class="rank">'+fanText(p.name,'0'+(i&&r.gap!==0?2:1))+'</div><div class="pair">'+fanText(p.name,esc(p.name))+'</div><div class="value">'+fanText(p.name,signed(p.delta))+'</div><span class="end-votes">'+fanText(p.name,n(p.votes))+'</span></div>').join('');
    html+='<div class="distance"><span>'+(r.gap===0?'并列第一':'期末票差')+'<strong>'+n(r.gap)+'</strong><small>票</small></span><span>'+esc(chg(r.gapDelta))+'</span></div>';
  }else{
