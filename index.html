@@ -1472,7 +1472,7 @@ function groupSetup(){
  el('group-csv').disabled=!records.length;
  const picker=el('group-time');
  picker.disabled=!groupRows.length;
- picker.innerHTML=groupRows.map(r=>'<option value="'+esc(r.slot)+'">'+esc(groupTime(r))+(groupGood(r)?'':' · 缺失')+'</option>').reverse().join('')||'<option>暂无记录</option>';
+ picker.innerHTML=groupRows.map(r=>'<option value="'+esc(r.slot)+'">'+esc(groupTime(r))+(groupGood(r)?'':groupValues(r)?' · 部分采集':' · 缺失')+'</option>').reverse().join('')||'<option>暂无记录</option>';
  groupShow(pinned);
 }
 function groupShow(slot){
@@ -1480,35 +1480,40 @@ function groupShow(slot){
  pinned=i>=0?slot:null;
  if(i<0){
    i=groupRows.length-1;
-   while(i>0&&!groupGood(groupRows[i]))i--;
-   if(!groupGood(groupRows[i]))i=groupRows.length-1;
+   while(i>0&&!groupValues(groupRows[i]))i--;
+   if(!groupValues(groupRows[i]))i=groupRows.length-1;
  }
  groupCursor=i;
- const r=groupRows[i],last=groupRows.at(-1),ok=groupGood(r);
+ const r=groupRows[i],last=groupRows.at(-1),ok=groupGood(r),counts=groupValues(r);
  const prev=r&&groupIndex.get(groupBase(r,mode)),compare=ok&&groupGood(prev);
- const label=!r?'暂无记录':pinned?'所选时点':ok?'最近有效':'最近记录';
+ const before=groupValues(prev),partialCount=counts&&!ok?counts.filter(v=>v!==null).length:0;
+ const label=!r?'暂无记录':partialCount?'部分采集':pinned?'所选时点':ok?'最近有效':'最近记录';
  el('groups').querySelector('[data-move="-1"]').disabled=i<=0;
  el('groups').querySelector('[data-move="1"]').disabled=i<0||i>=groupRows.length-1;
  el('group-recent').disabled=!pinned;
  if(r)el('group-time').value=r.slot;
- el('group-preview').textContent=r?stamp(r.slot)+' · '+(ok?n(r.total)+' 票':'明细缺失'):'暂无记录';
+ el('group-preview').textContent=r?stamp(r.slot)+' · '+(ok?n(r.total)+' 票':partialCount?'已读 '+partialCount+'/13 组':'明细缺失'):'暂无记录';
  el('group-meta').innerHTML=r?'<span>'+label+' · '+esc(groupTime(r))+' <small>北京时间</small></span><span>总票 <b>'+n(r.total)+'</b>'+(compare?' <small>增量 '+signed(r.total-prev.total)+'</small>':'')+'</span>':'';
- let msg=!r?'本周期暂无全组记录。':!ok?'该时点未取得完整明细（'+(r.status||'缺失')+'）。':!compare?stamp(groupBase(r,mode))+' 基数缺失，本次不计算增量。':'';
+ let msg=!r?'本周期暂无全组记录。':partialCount?'已读 '+partialCount+'/13 组，未读组别、排名和总票留空。增量仅比较两端都有票数的组合。':!ok?'该时点未取得完整明细（'+(r.status||'缺失')+'）。':!compare?stamp(groupBase(r,mode))+(before?' 仅采集到部分组合，缺少基数的增量留空。':' 基数缺失，本次不计算增量。'):'';
  if(!pinned&&last!==r)msg=stamp(last.slot)+' 明细缺失，显示最近有效记录。'+msg;
  el('group-note').textContent=msg;
- const rows=ok?D.groups.names.map((name,j)=>({name,votes:r.votes[j],rank:groupRank(r,j),delta:compare?r.votes[j]-prev.votes[j]:null})).sort((a,b)=>b.votes-a.votes):[];
- const high=Math.max(1,rows[0]?.votes||0);
- el('group-grid').innerHTML=!ok?'':'<div class="group-row group-head"><span>名次</span><span>组合</span><span>票数</span><span>'+units[mode]+'增量</span></div>'+rows.map(p=>'<div class="group-row'+supporter(p.name)+'"><span>'+p.rank+'</span><span><b>'+esc(p.name)+'</b><span class="rail" aria-hidden="true"><i style="width:'+(100*p.votes/high)+'%"></i></span></span><span>'+n(p.votes)+'</span><span>'+signed(p.delta)+'</span></div>').join('');
+ const rows=counts?D.groups.names.map((name,j)=>({name,votes:counts[j],rank:ok?groupRank(r,j):'—',delta:counts[j]!=null&&before?.[j]!=null?counts[j]-before[j]:null})):[];
+ if(ok)rows.sort((a,b)=>b.votes-a.votes);
+ const high=Math.max(1,...(counts||[]).filter(v=>v!==null));
+ el('group-grid').innerHTML=!counts?'':'<div class="group-row group-head"><span>名次</span><span>组合</span><span>票数</span><span>'+units[mode]+'增量</span></div>'+rows.map(p=>{
+   const rail=p.votes===null?'':'<span class="rail" aria-hidden="true"><i style="width:'+(100*p.votes/high)+'%"></i></span>';
+   return '<div class="group-row'+supporter(p.name)+'"><span>'+p.rank+'</span><span><b>'+esc(p.name)+'</b>'+rail+'</span><span>'+n(p.votes)+'</span><span>'+signed(p.delta)+'</span></div>';
+ }).join('');
 }
 function groupCSV(){
  const names=D.groups.names;
  const line=a=>a.map(v=>'"'+String(v??'').replace(/^[=+@\-\t\r]/,c=>typeof v==='string'?"'"+c:c).replaceAll('"','""')+'"').join(',');
  const title=['目标时点（北京时间）','请求时间','读取时间','状态','总票数','时段起点',...names.flatMap(name=>['票数','排名','10分钟增量','整点增量','时段增量'].map(x=>name+' '+x))];
  const body=[...groupIndex.values()].map(r=>{
-   const hour=groupHour(r),period=groupPeriod(r),valid=groupGood(r);
+   const hour=groupHour(r),period=groupPeriod(r),valid=groupGood(r),counts=groupValues(r);
    const base=period?groupBase(r,'three'):'';
-   const prev=[groupIndex.get(groupBase(r,'detail')),hour&&groupIndex.get(groupBase(r,'hourly')),period&&groupIndex.get(base)].map(p=>groupGood(p)?p:null);
-   return line([r.slot,r.started,r.at,r.status,r.total,base,...names.flatMap((_,i)=>valid?[r.votes[i],groupRank(r,i),...prev.map(p=>p?r.votes[i]-p.votes[i]:null)]:[null,null,null,null,null])]);
+   const prev=[groupIndex.get(groupBase(r,'detail')),hour&&groupIndex.get(groupBase(r,'hourly')),period&&groupIndex.get(base)].map(groupValues);
+   return line([r.slot,r.started,r.at,r.status,r.total,base,...names.flatMap((_,i)=>counts?.[i]!=null?[counts[i],valid?groupRank(r,i):null,...prev.map(p=>p?.[i]!=null?counts[i]-p[i]:null)]:[null,null,null,null,null])]);
  });
  return '\uFEFF'+[line(title),...body].join('\r\n')+'\r\n';
 }
@@ -1549,6 +1554,19 @@ function table(){
  el('pages').hidden=!rows.length;
 }
 const trendState={table:false,votes:false,selected:new Set(),page:0,range:null};
+// Complete and partial snapshots stay disjoint so only complete rows can rank.
+function groupValues(r){
+ if(groupGood(r))return r.votes;
+ const a=r?.partial;
+ return r?.slot&&r.status==='部分采集'&&r.votes===null&&r.total===null&&
+   Array.isArray(a)&&a.length===13&&a.includes(null)&&a.some(v=>v!==null)&&
+   Array.from(a).every(v=>v===null||Number.isSafeInteger(v)&&v>=0)?a:null;
+}
+function trendPoints(valid,i){
+ const points=[];
+ valid.forEach((r,j)=>{if(r.counts[i]!==null)points.push(j)});
+ return points;
+}
 // Draw directly from the same observations and scale as the interactive SVG.
 // Fixed coordinates keep labels readable even if the page is only 320 px wide.
 function trendPoster({valid,rows,lines,metric,format,value,floor,ceil,step}){
@@ -1584,7 +1602,8 @@ function trendPoster({valid,rows,lines,metric,format,value,floor,ceil,step}){
  candy();word('Toptap-Minlee',153,64,40,gradient(153,432),700);
  word('THAI UPDATE',1020,64,23,quiet,600,'right');
  word(metric+'走势',60,139,48,ink,700);
- word(lines.length+' 组   ·   '+valid.length+' 个完整时点',1020,143,26,quiet,500,'right');
+ const partials=valid.filter(r=>r.partial).length;
+ word(lines.length+' 组   ·   '+valid.length+(partials?' 个实测时点':' 个完整时点'),1020,143,26,quiet,500,'right');
  const from=rows[0].slot,to=rows.at(-1).slot;
  const interval=from.slice(0,16).replaceAll('-','.')+(from===to?'':' — '+(from.slice(0,10)===to.slice(0,10)?hm(to):stamp(to).replace('-','.')));
  word(interval+'  ·  北京时间',60,204,26,quiet);
@@ -1592,7 +1611,7 @@ function trendPoster({valid,rows,lines,metric,format,value,floor,ceil,step}){
  const left=Math.max(114,Math.max(n(floor).length,n(ceil).length)*15+70),right=998,top=295,bottom=654;
  const x=valid.map(r=>span?left+(ms(r.slot)-start)/span*(right-left):(left+right)/2);
  const y=v=>bottom-(v-floor)/(ceil-floor)*(bottom-top);
- const gap=valid.map((r,j)=>j>0&&ms(r.slot)-ms(valid[j-1].slot)>600000);
+ const gap=(j,k)=>j==null||k==null||ms(valid[k].slot)-ms(valid[j].slot)>600000;
  ctx.lineCap=ctx.lineJoin='round';
  for(let v=floor;v<=ceil;v+=step){
    const yy=y(v);
@@ -1613,11 +1632,12 @@ function trendPoster({valid,rows,lines,metric,format,value,floor,ceil,step}){
    const stroke=s.fan?gradient(left,right):s.color;
    const heavy=s.fan||lines.length===1;
    ctx.strokeStyle=stroke;ctx.lineWidth=heavy?6:3;ctx.beginPath();
-   valid.forEach((r,j)=>{const yy=y(value(r,s.i));j?ctx.lineTo(x[j],yy):ctx.moveTo(x[j],yy)});
+   const points=trendPoints(valid,s.i);
+   points.forEach((j,p)=>{const yy=y(value(valid[j],s.i));p?ctx.lineTo(x[j],yy):ctx.moveTo(x[j],yy)});
    ctx.stroke();
-   valid.forEach((r,j)=>{
-     if(valid.length>25&&j&&j!==valid.length-1&&!gap[j]&&!gap[j+1])return;
-     ctx.beginPath();ctx.arc(x[j],y(value(r,s.i)),heavy?7.5:5,0,Math.PI*2);
+   points.forEach((j,p)=>{
+     if(points.length>25&&!gap(points[p-1],j)&&!gap(j,points[p+1]))return;
+     ctx.beginPath();ctx.arc(x[j],y(value(valid[j],s.i)),heavy?7.5:5,0,Math.PI*2);
      ctx.fillStyle=stroke;ctx.fill();ctx.strokeStyle='#fff';ctx.lineWidth=2;ctx.stroke();
    });
  }
@@ -1634,9 +1654,9 @@ function trendPoster({valid,rows,lines,metric,format,value,floor,ceil,step}){
  });
  line(60,height-107,1020,height-107,'#e6e7f1');
  const missing=Math.max(0,Math.round((ms(to)-ms(from))/600000)+1-valid.length);
- const origin=metric==='累计增量'?'增量基准 ':'首个完整时点 ';
- word(origin+stamp(first.slot)+(missing?'   ·   '+missing+' 个时点缺少完整票数':''),60,height-70,23,quiet);
- word(!span?'仅有一个完整时点，暂无连续走势。':missing?'线段只连接已有数据，缺失时点未作估算。':'每 10 分钟记录一次，图中时间均为北京时间。',60,height-32,21,quiet);
+ const origin=first.partial?'首个实测时点 ':metric==='累计增量'?'增量基准 ':'首个完整时点 ';
+ word(origin+stamp(first.slot)+(partials?'   ·   部分采集 '+partials+' 次':'')+(missing?'   ·   '+missing+' 个时点缺少完整票数':''),60,height-70,23,quiet);
+ word(partials?'仅连接同组实测值，增量以各组首个实测值为基准。':!span?'仅有一个完整时点，暂无连续走势。':missing?'线段只连接已有数据，缺失时点未作估算。':'每 10 分钟记录一次，图中时间均为北京时间。',60,height-32,21,quiet);
  return cv;
 }
 
@@ -1677,7 +1697,8 @@ function plot(){
  if(state.range!==hours){state.range=hours;state.page=0}
  const names=D.groups?.names||[],records=names.length===13?(D.groups.rows||[]).filter(r=>r.slot&&Number.isFinite(ms(r.slot))):[];
  const end=records.length?ms(records.at(-1).slot):0;
- const rows=hours?records.filter(r=>ms(r.slot)>=end-hours*3600000):records,valid=rows.filter(groupGood);
+ const rows=(hours?records.filter(r=>ms(r.slot)>=end-hours*3600000):records).map(r=>({...r,counts:groupValues(r)}));
+ const valid=rows.filter(r=>r.counts),partials=valid.filter(r=>r.partial).length;
  const first=valid[0],last=valid.at(-1),pageSize=24;
  const metric=state.votes?'总票数':'累计增量';
  const update=(control,on,change)=>{el(control).setAttribute('aria-pressed',String(on));el(control).onclick=()=>{change();plot()}};
@@ -1703,13 +1724,16 @@ function plot(){
    el('chart-note').textContent=rows.length?'该范围缺少完整的 13 组票数，暂时无法绘图或导出。':'这个时间范围暂无正式记录。';
    if(!state.table||!rows.length)return;
  }
- const diff=(r,i)=>r.votes[i]-first.votes[i];
- const value=(r,i)=>state.votes?r.votes[i]:diff(r,i);
- const format=state.votes?n:signed;
+ const base=names.map((_,i)=>valid.find(r=>r.counts[i]!==null));
+ const diff=(r,i)=>r.counts?.[i]!=null?r.counts[i]-base[i].counts[i]:null;
+ const value=(r,i)=>state.votes?r.counts?.[i]??null:diff(r,i);
+ const format=v=>v==null?'—':state.votes?n(v):signed(v);
+ const orderAtEnd=i=>value(last,i)??-Infinity;
  const series=names.map((name,i)=>({name,i,fan:supported(name),color:supported(name)?'#6744c6':['#111','#747474','#393939','#999','#515151','#838383','#292929','#666','#454545','#939393','#5e5e5e','#252525','#7f7f7f'][i]}))
-   .sort((a,b)=>last?value(last,b.i)-value(last,a.i)||last.votes[b.i]-last.votes[a.i]||a.i-b.i:0);
+   .sort((a,b)=>last?orderAtEnd(b.i)-orderAtEnd(a.i)||last.counts[b.i]-last.counts[a.i]||a.i-b.i:0);
  if(first){
-   el('chart-note').textContent=(state.votes?'起点 ':'增量基准 ')+stamp(first.slot)+' · 实测 '+valid.length+' 次'+(rows.length>valid.length?' · 缺失 '+(rows.length-valid.length)+' 次':'');
+   el('chart-note').textContent=(state.votes||first.partial?'起点 ':'增量基准 ')+stamp(first.slot)+' · 实测 '+valid.length+' 次'+(partials?'（部分采集 '+partials+' 次）':'')+(rows.length>valid.length?' · 缺失 '+(rows.length-valid.length)+' 次':'');
+   if(partials)el('trend-remark').textContent='未读组别留空，增量以各组首个实测值为基准。';
  }
  if(state.table){
    el('gap-control').hidden=!valid.length||valid.length===rows.length;
@@ -1719,9 +1743,9 @@ function plot(){
    state.page=Math.min(Math.max(0,state.page),Math.ceil(columns.length/pageSize)-1);
    const page=state.page,part=columns.slice().reverse().slice(page*pageSize,(page+1)*pageSize);
    const scroller=el('trend-scroller');
-   const head=part.map(r=>'<th scope="col"'+(groupGood(r)?'':' class="missing"')+'><small>'+esc(r.slot.slice(5,10))+'</small>'+esc(hm(r.slot))+(groupGood(r)?'':'<small>缺失</small>')+'</th>').join('');
+   const head=part.map(r=>'<th scope="col"'+(r.counts?'':' class="missing"')+'><small>'+esc(r.slot.slice(5,10))+'</small>'+esc(hm(r.slot))+(!r.counts?'<small>缺失</small>':r.partial?'<small>部分采集</small>':'')+'</th>').join('');
    const formatCell=(series,text)=>series.fan?'<span class="fan-ink">'+text+'</span>':text;
-   const data=series.map(s=>'<tr'+(s.fan?' class="support"':'')+'><th scope="row">'+formatCell(s,esc(s.name))+'</th>'+part.map(r=>groupGood(r)?'<td>'+formatCell(s,format(value(r,s.i)))+'</td>':'<td class="missing">—</td>').join('')+'</tr>').join('');
+   const data=series.map(s=>'<tr'+(s.fan?' class="support"':'')+'><th scope="row">'+formatCell(s,esc(s.name))+'</th>'+part.map(r=>r.counts?.[s.i]!=null?'<td>'+formatCell(s,format(value(r,s.i)))+'</td>':'<td class="missing">—</td>').join('')+'</tr>').join('');
    scroller.innerHTML='<table aria-label="13 组的'+metric+'"><thead><tr><th scope="col">'+metric+'<small>单位为票</small></th>'+head+'</tr></thead><tbody>'+data+'</tbody></table>';
    scroller.scrollLeft=0;
    const pages=Math.ceil(columns.length/pageSize);
@@ -1734,7 +1758,7 @@ function plot(){
    return;
  }
  const filtered=series.filter(s=>state.selected.has(s.name));
- const lines=filtered.length?filtered:series;
+ const lines=(filtered.length?filtered:series).filter(s=>base[s.i]);
  const chosen=lines.length===1?lines[0]:null;
  el('trend-key-label').hidden=!!filtered.length;
  el('trend-clear').hidden=!filtered.length;
@@ -1749,11 +1773,16 @@ function plot(){
    if(state.selected.size===names.length)state.selected.clear();
    plot();if(e.detail===0)legend.querySelector('[data-series-id="'+id+'"]').focus();
  };
+ if(!lines.length){
+   host.innerHTML='';exportButton.disabled=true;
+   el('trend-remark').textContent='所选组合在当前范围没有实测值。';
+   return;
+ }
  const w=Math.max(240,host.clientWidth||600),h=Math.max(175,host.clientHeight||300);
  // Only use the observed interval for the chart. All scheduled slots remain in the table.
  const times=valid.map(r=>ms(r.slot)),start=times[0],span=times.at(-1)-start;
  let min=0,max=0;
- for(const r of valid)for(const s of lines){const v=value(r,s.i);min=Math.min(min,v);max=Math.max(max,v)}
+ for(const r of valid)for(const s of lines){const v=value(r,s.i);if(v==null)continue;min=Math.min(min,v);max=Math.max(max,v)}
  const rough=Math.max(1,(max-min)/4),unit=10**Math.floor(Math.log10(rough));
  const step=Math.ceil([1,1.5,2,2.5,3,4,5,6,8,10].find(k=>k*unit>=rough)*unit);
  const floor=Math.floor(min/step)*step,ceil=Math.max(floor+step,Math.ceil(max/step)*step);
@@ -1761,7 +1790,8 @@ function plot(){
  const left=Math.max(31,Math.max(n(ceil).length,n(floor).length)*7+11),right=w-12,top=15,bottom=h-32;
  const X=t=>span?left+(t-start)*(right-left)/span:(left+right)/2;
  const Y=v=>bottom-(v-floor)/(ceil-floor)*(bottom-top);
- const x=times.map(X),y=lines.map(s=>valid.map(r=>Y(value(r,s.i))));
+ const x=times.map(X),samples=lines.map(s=>trendPoints(valid,s.i));
+ const y=lines.map(s=>valid.map(r=>r.counts[s.i]===null?null:Y(value(r,s.i))));
  const gap=times.map((t,j)=>j&&t-times[j-1]>600000);
  const out=['<svg viewBox="0 0 '+w+' '+h+'" role="img" aria-label="'+esc(filtered.length?lines.map(s=>s.name).join('、'):'13 组')+'的'+metric+'走势"><defs><linearGradient id="trend-ink" gradientUnits="userSpaceOnUse" x1="'+left+'" x2="'+right+'"><stop stop-color="#7250d5"/><stop offset="1" stop-color="#328ce5"/></linearGradient></defs>'];
  for(let v=floor;v<=ceil;v+=step){
@@ -1780,25 +1810,28 @@ function plot(){
  for(const k of order){
    const s=lines[k],stroke=s.fan?'url(#trend-ink)':s.color;
    let solid='',dots='';
-   for(let j=0;j<x.length;j++){
+   const points=samples[k];
+   for(let p=0;p<points.length;p++){
+     const j=points[p];
      const point=x[j].toFixed(2)+' '+y[k][j].toFixed(2);
-     solid+=(j?'L':'M')+point;
-     if(x.length<=25||!j||j===x.length-1||gap[j]||gap[j+1])dots+='<circle cx="'+x[j]+'" cy="'+y[k][j]+'" r="'+(s.fan||chosen?4:3)+'" stroke="white" stroke-width="1.2" fill="'+stroke+'"/>';
+     solid+=(p?'L':'M')+point;
+     if(points.length<=25||points[p-1]!==j-1||points[p+1]!==j+1||gap[j]||gap[j+1])dots+='<circle cx="'+x[j]+'" cy="'+y[k][j]+'" r="'+(s.fan||chosen?4:3)+'" stroke="white" stroke-width="1.2" fill="'+stroke+'"/>';
    }
    out.push('<g data-series="'+esc(s.name)+'" stroke="'+stroke+'" fill="none" stroke-linecap="round" stroke-linejoin="round" stroke-width="'+(s.fan||chosen?3:1.7)+'"><path d="'+solid+'"/>'+dots+'</g>');
  }
  out.push('<g id="trend-mark" visibility="hidden" pointer-events="none"><path stroke="#888" d="M0 '+top+'V'+bottom+'"/><circle id="trend-dot" r="5.5" cx="0" stroke="white" stroke-width="2"/></g></svg><div id="trend-tip" role="status" hidden></div>');
  host.innerHTML=out.join('');
  const tip=el('trend-tip'),mark=el('trend-mark'),dot=el('trend-dot');
- let pos=valid.length-1,key=0;
+ let pos=samples[0].at(-1),key=0;
  const hide=()=>{tip.hidden=true;mark.setAttribute('visibility','hidden')};
  function show(j,k,other=-1){
    pos=j;key=k;
    const r=valid[j],s=lines[k],px=x[j],py=y[k][j];
    mark.setAttribute('transform','translate('+px+',0)');mark.setAttribute('visibility','visible');
    dot.setAttribute('cy',py);dot.setAttribute('fill',s.color);
-   tip.innerHTML='<small>'+esc(stamp(r.slot))+' · 北京时间</small><b>'+esc(s.name)+'</b>累计增量 '+signed(diff(r,s.i))+' 票<br>总票数 '+n(r.votes[s.i])+' 票';
-   if(other>=0)tip.innerHTML+='<br><small>中间缺测 · 另一端 '+esc(stamp(valid[other].slot))+' · '+n(valid[other].votes[s.i])+' 票</small>';
+   tip.innerHTML='<small>'+esc(stamp(r.slot))+' · 北京时间'+(r.partial?' · 部分采集':'')+'</small><b>'+esc(s.name)+'</b>累计增量 '+signed(diff(r,s.i))+' 票<br>总票数 '+n(r.counts[s.i])+' 票';
+   if(base[s.i]!==first)tip.innerHTML+='<br><small>增量基准 '+esc(stamp(base[s.i].slot))+'</small>';
+   if(other>=0)tip.innerHTML+='<br><small>中间缺测 · 另一端 '+esc(stamp(valid[other].slot))+' · '+n(valid[other].counts[s.i])+' 票</small>';
    tip.hidden=false;
    const tw=tip.offsetWidth||172,th=tip.offsetHeight||99;
    tip.style.left=Math.max(0,Math.min(w-tw,px+tw+16<=w?px+13:px-tw-13))+'px';
@@ -1806,18 +1839,25 @@ function plot(){
  }
  function point(e){
    const bounds=host.getBoundingClientRect(),px=e.clientX-bounds.left,py=e.clientY-bounds.top;
-   let j=0;
-   while(j<x.length-1&&x[j+1]<px)j++;
-   const b=Math.min(j+1,x.length-1),dx=x[b]-x[j];
-   let near=Infinity,which=0,at=0;
+   let near=Infinity,which=0,at=0,other=-1;
    for(const k of order){
+     const points=samples[k];
+     let lo=0,hi=points.length-1;
+     while(lo<hi){
+       const middle=(lo+hi)>>1;
+       if(x[points[middle]]<px)lo=middle+1;else hi=middle;
+     }
+     const b=points[lo],j=points[Math.max(0,lo-1)],dx=x[b]-x[j];
      const dy=y[k][b]-y[k][j];
      const ratio=Math.max(0,Math.min(1,((px-x[j])*dx+(py-y[k][j])*dy)/(dx*dx+dy*dy||1)));
      const distance=Math.hypot(x[j]+dx*ratio-px,y[k][j]+dy*ratio-py);
-     if(distance<=near){near=distance;which=k;at=ratio<0.5?j:b}
+     if(distance<=near){
+       near=distance;which=k;at=ratio<0.5?j:b;
+       other=times[b]-times[j]>600000&&px>x[j]+6&&px<x[b]-6?(at===j?b:j):-1;
+     }
    }
    if(e.pointerType==='mouse'&&near>28)return hide();
-   show(at,which,b!==j&&gap[b]&&px>x[j]+6&&px<x[b]-6?(at===j?b:j):-1);
+   show(at,which,other);
  }
  host.onpointerdown=e=>{if(e.pointerType==='touch')host.setPointerCapture?.(e.pointerId);point(e)};
  host.onpointermove=point;
@@ -1825,16 +1865,18 @@ function plot(){
  host.onpointercancel=host.onblur=hide;
  host.onkeydown=e=>{
    if(e.key==='Escape'){hide();return}
-   if(e.key==='ArrowLeft')pos=Math.max(0,pos-1);
-   else if(e.key==='ArrowRight')pos=Math.min(valid.length-1,pos+1);
-   else if(e.key==='Home')pos=0;
-   else if(e.key==='End')pos=valid.length-1;
+   const points=samples[key];
+   if(e.key==='ArrowLeft')pos=points.findLast(j=>j<pos)??points[0];
+   else if(e.key==='ArrowRight')pos=points.find(j=>j>pos)??points.at(-1);
+   else if(e.key==='Home')pos=points[0];
+   else if(e.key==='End')pos=points.at(-1);
    else if(e.key==='ArrowUp')key=(key+lines.length-1)%lines.length;
    else if(e.key==='ArrowDown')key=(key+1)%lines.length;
    else if(e.key!=='Enter'&&e.key!==' ')return;
+   if(y[key][pos]===null)pos=samples[key].reduce((a,b)=>Math.abs(x[b]-x[pos])<Math.abs(x[a]-x[pos])?b:a);
    e.preventDefault();show(pos,key);
  };
- el('trend-remark').textContent=!span?'仅有一个完整时点，暂无连续走势。':gap.some(Boolean)?'线段只连接已有数据，缺失时点未作估算。':'';
+ if(!partials)el('trend-remark').textContent=!span?'仅有一个完整时点，暂无连续走势。':gap.some(Boolean)?'线段只连接已有数据，缺失时点未作估算。':'';
 }
 
 function poster(r,k){
