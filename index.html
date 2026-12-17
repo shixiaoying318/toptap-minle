@@ -598,13 +598,11 @@ main select{border:1px solid #dce0ef;border-radius:10px;color:#363b52;background
 .hour-actions{gap:13px}
 .hour-actions select,.report-head select{min-height:41px;border-color:#dce0ef;padding-inline:12px}
 .hour-actions a{color:#5748a7;font-weight:500;padding:6px 3px}
-#manage-top,#quick-copy{
+#quick-copy{
  display:inline-flex;align-items:center;justify-content:center;gap:7px;padding:9px 17px;min-height:41px;
  border-radius:11px;white-space:nowrap;font-size:14px;font-weight:600;line-height:1.4;
 }
-#manage-top{background:var(--tint);color:#5b43ad}
-#manage-top:hover{background:#e9e5ff}
-#manage-top svg,#quick-copy svg{width:17px;height:17px;flex:none}
+#quick-copy svg{width:17px;height:17px;flex:none}
 #quick-copy,.ticket .btn.primary{color:#fff;background:var(--action);border:0;box-shadow:0 3px 9px #444eb61a}
 #quick-copy:hover,.ticket .btn.primary:hover{background:linear-gradient(110deg,#5936bb,#265db6)}
 #hour-scroll{border:1px solid var(--line);border-radius:14px}
@@ -626,10 +624,6 @@ main select{border:1px solid #dce0ef;border-radius:10px;color:#363b52;background
 .group-row:not(.support) .rail i{background:#252525}
 .hours-table .hour-missing td{font-size:14px}
 .hour-missing td>span{display:inline-block;border-radius:6px;font-size:12px;line-height:1.5;padding:2px 8px;margin-right:10px;color:#626575;background:#f0f1f6}
-.hour-missing button[data-edit-slot]{font-size:13px;font-weight:600;color:var(--violet);padding:4px 10px;margin:-4px 0 -4px 13px;border-radius:7px;background:var(--tint)}
-.hour-missing button[data-edit-slot]:hover{background:#e8e3ff}
-.hours-table .slot-edit{text-align:inherit;color:inherit;font:inherit;text-decoration:underline;text-decoration-color:#c2b8e7;text-underline-offset:4px;padding:4px 0;margin-block:-4px}
-.hours-table .slot-edit:hover,.hours-table .slot-edit:hover span{color:var(--violet);text-decoration-color:var(--violet)}
 .hour-foot,.next-period,.reference-info{color:var(--muted);line-height:1.65}
 .hour-foot{padding:16px 0 19px;min-height:57px;flex-wrap:wrap;gap:6px 12px}
 .hour-foot button{color:var(--violet);background:var(--tint);border-radius:8px;margin-inline:6px}
@@ -657,6 +651,9 @@ main select{border:1px solid #dce0ef;border-radius:10px;color:#363b52;background
 .ticket .formats button:hover{color:var(--violet)}
 .ticket .tools{display:flex;gap:8px;flex-wrap:wrap}
 .ticket .tools:empty{display:none}
+.bulletin .ticket .tools:has(> :last-child:nth-child(2)){display:grid;grid-template-columns:1fr 1fr}
+.manual-label{margin-left:6px;font-size:11px;color:#626885}
+@media(max-width:530px){.manual-label{display:block;margin-left:0}}
 .ticket .btn{color:#454b66;background:#fff;border:1px solid #e0e3f2;border-radius:10px;min-height:42px;flex:1.1;padding:0 10px}
 .ticket .btn[data-act="save"]{flex:.8}
 .ticket .btn:hover{border-color:#bcb1e5;color:#5138a3}
@@ -739,15 +736,15 @@ footer.flex{padding:22px 4px calc(32px + env(safe-area-inset-bottom,0px));color:
  .hour-head,.report-head{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:13px 8px}
  .hour-actions{display:contents}
  .hour-head h1,.report-head h2{grid-area:1/1;margin:0}
- #manage-top,#quick-copy{grid-area:1/2;justify-self:end}
+ #quick-copy{grid-area:1/2;justify-self:end}
  #hours-date{grid-area:2/1;width:100%;max-width:175px;min-width:0}
  .hour-actions a{display:block;grid-area:2/2;justify-self:end;font-size:13px}
  #report-period{grid-row:2;grid-column:1/-1;width:100%}
- .hour-head:not(:has(#manage-top:not([hidden]))) #hours-date{grid-area:1/2;width:auto;max-width:129px}
- .hour-head:not(:has(#manage-top:not([hidden]))) a{display:none}
+ .hour-head #hours-date{grid-area:1/2;width:auto;max-width:129px}
+ .hour-head a{display:none}
  .hour-actions select,.report-head select{font-size:14px;min-height:40px;padding-inline:9px}
  .hour-head h1,.report-head h2,#trend .trend-top h2{font-size:18px;gap:8px}
- #manage-top,#quick-copy{font-size:13px;min-height:39px;padding:8px 13px}
+ #quick-copy{font-size:13px;min-height:39px;padding:8px 13px}
  .bulletin .ticket{padding:17px 16px;gap:15px}
  .bulletin .racer .pair,.bulletin .racer .end-votes{font-size:16px}
  .bulletin .racer .value{font-size:20px}
@@ -779,7 +776,6 @@ footer.flex{padding:22px 4px calc(32px + env(safe-area-inset-bottom,0px));color:
  .hours-table .hour-pair b{font-size:13px;line-height:1.3;display:block;text-wrap:balance}
  .hours-table .hour-pair small em{display:block}
  .hour-missing td>span{margin-right:7px;padding-inline:6px}
- .hour-missing button[data-edit-slot]{margin-left:8px}
  .hour-foot,.next-period{font-size:12px}
  .bulletin .period-head,.bulletin .racer{grid-template-columns:18px minmax(0,1fr) minmax(58px,22%) minmax(59px,21%);column-gap:6px}
  .bulletin .waiting{display:block}
@@ -805,15 +801,14 @@ footer.flex{padding:22px 4px calc(32px + env(safe-area-inset-bottom,0px));color:
  .sweet{width:35px;height:39px}
  .mast .sheet-link{font-size:12px;min-height:37px;padding-inline:9px}
  .hour-head h1,.report-head h2,#trend .trend-top h2{font-size:16px;gap:6px}
- .hour-head:not(:has(#manage-top:not([hidden]))) #hours-date{font-size:13px;max-width:115px;padding-inline:4px}
- #manage-top,#quick-copy{padding-inline:10px}
+ .hour-head #hours-date{font-size:13px;max-width:115px;padding-inline:4px}
+ #quick-copy{padding-inline:10px}
  .hours-table .hour-pair b,.hours-table .hour-missing td{font-size:12px}
  .hours-table .hour-pair small{font-size:13px}
  .hours-table .hour-gap{overflow-wrap:anywhere}
  .hours-table tr>:first-child{padding-left:6px}
  .hours-table tr>:nth-child(8){padding-right:6px}
  .hours-table .hour-missing td>span{margin-right:6px}
- .hour-missing button[data-edit-slot]{margin-left:4px;padding-inline:7px;font-size:12px}
  .bulletin .ticket{padding:12px 10px}
  .ticket .tools .btn{font-size:12px;gap:2px;padding-inline:4px}
  .ticket .tools .btn svg{display:none}
@@ -829,38 +824,6 @@ footer.flex{padding:22px 4px calc(32px + env(safe-area-inset-bottom,0px));color:
  .brand>span{background:none;color:inherit}
  .ticket .btn.primary,#quick-copy{background:#fff;color:var(--ink);border:1px solid currentColor}
 }
-
-#top-editor{width:min(94vw,528px);max-height:94dvh;border:none;border-radius:23px;padding:0;margin:auto;background:white;box-shadow:0 20px 68px #311f6526;color:var(--ink);overflow:auto}
-#top-editor::backdrop{background:#17142f5c;backdrop-filter:blur(3px)}
-#edit-form{padding:clamp(17px,4vw,29px);background:linear-gradient(118deg,#f5f1ff,#edf7ff) top/100% 99px no-repeat}
-.edit-title,.edit-actions{display:flex;align-items:center;justify-content:space-between;gap:8px}
-#edit-title{font-size:20px;color:#393255}
-#edit-close{font-size:25px;min-width:34px;color:#595378}
-.edit-hint,#edit-diff,#edit-feedback,#edit-origin{font-size:14px;line-height:1.6;color:#64677f}
-.edit-hint{margin:5px 0 12px}
-.edit-line{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:14px;margin:16px 0}
-.edit-line label{font-size:14px;min-width:0;color:#444865}
-#top-editor :is(select,input){display:block;min-width:0;width:100%;height:45px;font:inherit;font-size:16px;padding:0 10px;border:1px solid #d9d9ee;color:var(--ink);background:white;border-radius:10px;margin-top:7px}
-#top-editor [type=text]{font-variant-numeric:tabular-nums}
-#edit-origin{background:#f4f6ff;padding:10px 14px;border-radius:10px;color:#424276}
-#edit-diff{font-weight:600;color:#5444ac}
-.edit-actions{margin:20px 0 6px;flex-wrap:wrap}
-.edit-actions button{padding:10px 6px;color:var(--violet);font-size:14px;min-height:42px}
-#edit-remove{color:#aa4054}
-#edit-submit{background:var(--action);border-radius:10px;color:white;font-weight:650;padding-inline:19px;margin-left:auto}
-#edit-feedback{white-space:pre-line;display:block}
-#edit-feedback:empty{display:none}
-#edit-feedback.error{color:#a42e44}
-#edit-log{margin-top:12px;font-size:14px;border-top:1px solid #ece8fc;padding-top:16px}
-#edit-log summary{cursor:pointer;color:#5444ac}
-#edit-log-summary{margin:8px 0;line-height:1.6}
-#retry-change,#open-change,#download-change,#save-change,#check-relay{font-size:13px;padding:10px 6px;color:var(--violet);text-decoration:underline;text-underline-offset:3px}
-#save-change{font-weight:700}
-#sync-note{padding:10px 16px;background:#f4f5ff;color:#46407c;font-size:14px;margin-bottom:16px;border-radius:12px}
-.manual-label{margin-left:6px;font-size:11px;color:#626885}
-.bulletin .ticket .tools:has(> :last-child:nth-child(2)){display:grid;grid-template-columns:1fr 1fr}
-.bulletin .ticket .tools:empty{display:none}
-@media(max-width:530px){.manual-label{display:block;margin-left:0}.edit-line{gap:8px}.edit-line select{padding-inline:4px!important}#edit-submit{padding-inline:13px}.edit-actions{gap:3px}.edit-actions button{font-size:13px}}
 
 </style>
 
@@ -881,7 +844,7 @@ footer.flex{padding:22px 4px calc(32px + env(safe-area-inset-bottom,0px));color:
  <section id="hours" aria-labelledby="hours-title">
   <div class="hour-head">
    <h1 id="hours-title">前两名 · 整点数据</h1>
-   <div class="hour-actions"><select id="hours-date" aria-label="整点数据日期"></select><a href="#report-heading">时段通报 ↓</a><button type="button" id="manage-top" hidden>管理数据</button></div>
+   <div class="hour-actions"><select id="hours-date" aria-label="整点数据日期"></select><a href="#report-heading">时段通报 ↓</a></div>
   </div>
   <div id="hour-scroll" tabindex="0" aria-label="前两名每小时票数与增量"></div>
   <div id="hours-pages" class="hour-foot"></div>
@@ -968,49 +931,10 @@ footer.flex{padding:22px 4px calc(32px + env(safe-area-inset-bottom,0px));color:
 </section>
 
 </main>
-<footer class="flex"><span>数据来自 Thai Update 公开投票页 · 手动补录单独标记 · 北京时间</span><span id="footer"></span></footer>
+<footer class="flex"><span>数据来自 Thai Update 公开投票页 · 北京时间</span><span id="footer"></span></footer>
 </div>
 <dialog id="modal" aria-label="复制与分享"><div id="sheet" class="ticket"></div></dialog>
 <div id="toast" role="status"></div>
-<dialog id="top-editor" aria-labelledby="edit-title">
- <form id="edit-form">
-  <div class="edit-title"><h2 id="edit-title">管理前两名</h2><button id="edit-close" type="button" aria-label="关闭管理窗口">×</button></div>
-  <p class="edit-hint">北京时间 · 选取整点或 10 分钟时点</p>
-  <div class="edit-line">
-   <label>日期<input id="edit-day" type="date" required></label>
-   <label>时点<select id="edit-time" required></select></label>
-  </div>
-  <div id="edit-origin"></div>
-  <div class="edit-line">
-   <label>第一名<select id="edit-pair1" required></select></label>
-   <label>累计票数<input id="edit-count1" type="text" inputmode="numeric" maxlength="18" placeholder="输入票数" required autocomplete="off"></label>
-  </div>
-  <div class="edit-line">
-   <label>第二名<select id="edit-pair2" required></select></label>
-   <label>累计票数<input id="edit-count2" type="text" inputmode="numeric" maxlength="18" placeholder="输入票数" required autocomplete="off"></label>
-  </div>
-  <p id="edit-diff" aria-live="polite"></p>
-  <p class="edit-hint">保存后重新计算整点增量和时段通报，保留原始 13 组采集记录。</p>
-  <div class="edit-actions">
-   <button id="edit-remove" type="button">删除</button><button id="edit-restore" type="button">恢复原始记录</button>
-   <button id="edit-submit" type="submit">保存修改</button>
-  </div>
-  <output id="edit-feedback" role="status" aria-live="polite"></output>
-  <button type="button" id="retry-change" hidden>重试发送</button>
-  <button type="button" id="save-change" hidden>下载加密修改单</button>
-  <button type="button" id="check-relay">检测编辑连接</button>
-  <details id="edit-log" hidden>
-   <summary>这台设备的修改记录</summary>
-   <select id="edit-log-choice" aria-label="本机修改历史"></select>
-   <div id="edit-log-summary"></div>
-   <button type="button" id="open-change">查看时点</button>
-   <button type="button" id="download-change">下载此份修改单</button>
-  </details>
- </form>
-</dialog>
-<div id="sync-note" hidden role="status"></div>
-
-
 <script>window.HOSTED=true;</script><script src="data.js"></script>
 <script>
 'use strict';
@@ -1032,7 +956,6 @@ const match=(r,k)=>k==='three'&&r.base?stamp(r.base)+' – '+(r.slot.slice(0,10)
 const labelOf=(r,k)=>preview(r)?'非整点试读':k==='three'?'时段通报':k==='hourly'?'整点快照':'票数快照';
 const chrono='北京时间分段为 00–09、09–12、12–15、15–18、18–21、21–24 时。';
 let D={},mode='three',page=0,all=[],shown=[],noteTimer,active=new WeakMap(),paintTimer,reportSlot='';
-let canEdit=false;
 const per=12;
 const latest=k=>D[k]?.[D[k].length-1]||null;
 function message(text){
@@ -1096,8 +1019,8 @@ function showHours(){
  const delta=x=>Number.isFinite(x)?signed(x):'—';
  const body=slice.map(r=>{
    const label='<time><span>'+esc(r.slot.slice(5,10))+'</span> <span>'+esc(hm(r.slot))+'</span></time>';
-   const t='<th scope="row">'+(canEdit&&good(r)?'<button type="button" class="slot-edit" title="编辑本时点" data-edit-slot="'+esc(r.slot)+'">'+label+'</button>':label)+(r.status==='手动录入'?'<span class="manual-label">手动</span>':'')+'</th>';
-   if(!good(r))return '<tr class="hour-missing">'+t+'<td colspan="3"><span>缺失</span> '+esc(r.status||'未取得票数')+(canEdit?'<button type="button" data-edit-slot="'+esc(r.slot)+'">补录</button>':'')+'</td><td class="hour-num" colspan="5"></td></tr>';
+   const t='<th scope="row">'+label+(r.status==='手动录入'?'<span class="manual-label">补录</span>':'')+'</th>';
+   if(!good(r))return '<tr class="hour-missing">'+t+'<td colspan="3"><span>缺失</span> '+esc(r.status||'未取得票数')+'</td><td class="hour-num" colspan="5"></td></tr>';
    const cells=r.top.map((p,i)=>{
      const c=supporter(p.name);
      return '<td class="hour-pair'+c+'"><b>'+esc(p.name)+'</b><small>'+n(p.votes)+' <em>'+delta(p.delta)+'</em></small></td>'+
@@ -1611,7 +1534,7 @@ async function action(b){
  const link=document.createElement('a');link.href=cv.toDataURL('image/png');link.download='ThaiUpdate_'+labelOf(r,k)+'_'+r.slot.replace(/\D/g,'').slice(0,12)+'.png';host.append(link);link.click();link.remove();
 }
 function render(){
- D=window.POLL||{};showHours();board();period();plot();window.checkManualSync?.();
+ D=window.POLL||{};showHours();board();period();plot();
 }
 let refreshing=false;
 function reload(manual=false){
@@ -1646,462 +1569,6 @@ if(window.HOSTED&&el('copy-link'))el('copy-link').addEventListener('click',copyL
 el('range').onchange=plot;
 el('report-period').onchange=e=>{reportSlot=e.target.value;reportBoard()};
 window.addEventListener('resize',()=>{clearTimeout(paintTimer);paintTimer=setTimeout(plot,120)});
-if(window.HOSTED && location.hash.startsWith('#edit=')){
-async function openEditChannel(secret) {
-  const crypto=globalThis.crypto;
-  const encoder=new TextEncoder();
-  const decoder=new TextDecoder('utf-8',{fatal:true});
-  const context='Toptap-Minlee/manual-edit/v1';
-  const aad=encoder.encode(context);
-  const fail=(ok,message='无效的编辑消息。')=>{if(!ok)throw new Error(message)};
-  const b64=bytes=>btoa(String.fromCharCode(...bytes)).replaceAll('+','-').replaceAll('/','_').replace(/=+$/,'');
-  function decode(s){
-    fail(typeof s==='string'&&/^[a-zA-Z0-9_-]+$/.test(s)&&s.length%4!==1);
-    const bytes=Uint8Array.from(atob(s.replaceAll('-','+').replaceAll('_','/')),c=>c.charCodeAt(0));
-    fail(b64(bytes)===s);
-    return bytes;
-  }
-  function concat(a,b){
-    const buf=new Uint8Array(a.length+b.length);
-    buf.set(a);
-    buf.set(b,a.length);
-    return buf;
-  }
-  fail(typeof secret==='string'&&secret.length===43,'编辑密钥格式不正确。');
-  const seed=decode(secret);
-  fail(seed.length===32,'编辑密钥格式不正确。');
-  const derive=async purpose=>new Uint8Array(await crypto.subtle.digest('SHA-256',
-    concat(encoder.encode(context+'/'+purpose+'\0'),seed)));
-  const hex=bytes=>Array.from(bytes,b=>b.toString(16).padStart(2,'0')).join('');
-  const topic='tm-'+hex(await derive('valkeyrie-mailbox')).slice(0,32);
-  const fingerprint=hex(await derive('fingerprint'));
-  const key=await crypto.subtle.importKey('raw',await derive('aes-256-gcm'),'AES-GCM',false,['encrypt','decrypt']);
-  seed.fill(0);
-  const params=iv=>({name:'AES-GCM',iv,additionalData:aad,tagLength:128});
-  const maxBytes=1024;
-  const object=o=>o!==null&&typeof o==='object'&&[Object.prototype,null].includes(Object.getPrototypeOf(o));
-  const exact=(o,keys)=>object(o)&&Reflect.ownKeys(o).length===keys.length&&keys.every(k=>Object.hasOwn(o,k));
-  const uuid=s=>typeof s==='string'&&/^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/.test(s);
-  const pair=row=>Array.isArray(row)&&row.length===2&&Reflect.ownKeys(row).length===3&&Object.hasOwn(row,0)&&Object.hasOwn(row,1);
-  function epoch(s){
-    fail(typeof s==='string'&&/^\d{4}-\d{2}-\d{2} (?:[01]\d|2[0-3]):[0-5]0:00$/.test(s),'请选择北京时间的十分钟采集点。');
-    const ms=Date.parse(s.replace(' ','T')+'+08:00');
-    fail(Number.isSafeInteger(ms)&&new Date(ms+28800000).toISOString().slice(0,19).replace('T',' ')===s,'时点日期无效。');
-    return ms;
-  }
-  function validate(op,allowProbe=false){
-    if(allowProbe&&exact(op,['kind','nonce'])&&op.kind==='probe'&&uuid(op.nonce))return;
-    fail(exact(op,['slot','change','prev','id','time']));
-    const {slot,change,prev,id,time}=op;
-    fail(uuid(id)&&(prev==='0'||uuid(prev))&&id!==prev&&Number.isSafeInteger(time)&&time>0);
-    const stamp=epoch(slot);
-    if(change!==null&&change!=='restore'){
-      fail(pair(change)&&change.every(row=>pair(row)&&Number.isInteger(row[0])&&row[0]>=0&&row[0]<13&&
-        Number.isSafeInteger(row[1])&&row[1]>=0),'仅可填写两组非负整数票数。');
-      fail(change[0][0]!==change[1][0],'前两名不能是同一组。');
-      fail(change[0][1]>=change[1][1],'第一名票数不能低于第二名。');
-    }
-    return stamp;
-  }
-  async function seal(message){
-    validate(message,true);
-    const raw=encoder.encode(JSON.stringify(message));
-    fail(raw.length<=maxBytes);
-    const iv=crypto.getRandomValues(new Uint8Array(12));
-    const ciphertext=await crypto.subtle.encrypt(params(iv),key,raw);
-    return 'tm1.'+b64(concat(iv,new Uint8Array(ciphertext)));
-  }
-  async function open(text){
-    try{
-      fail(typeof text==='string'&&text.length<=4+Math.ceil((maxBytes+28)*4/3)&&text.startsWith('tm1.'));
-      const bytes=decode(text.slice(4));
-      fail(bytes.length>28&&bytes.length<=maxBytes+28);
-      const raw=await crypto.subtle.decrypt(params(bytes.subarray(0,12)),key,bytes.subarray(12));
-      const json=decoder.decode(raw), message=JSON.parse(json);
-      fail(JSON.stringify(message)===json);
-      validate(message,true);
-      return message;
-    }catch{throw new Error('编辑消息无效或未通过完整性校验。')}
-  }
-  function apply(base,manual,op,now=Date.now()){
-    const stamp=validate(op);
-    const {slot,change,prev,id,time}=op;
-    fail(Number.isSafeInteger(now)&&stamp>=epoch(base?.start)&&stamp<=epoch(base?.end)&&stamp<=now&&stamp<=time,
-      '只能修改投票周期内已经到达的采集点。');
-    fail(time<=now+60000,'设备时间过快，请核对后重试。');
-    fail(object(manual?.edits)&&object(manual?.versions),'编辑记录格式错误。');
-    fail(!Object.values(manual.versions).includes(id),'这条编辑已处理。');
-    const current=Object.hasOwn(manual.versions,slot)?manual.versions[slot]:'0';
-    fail(prev===current,'此时点已在其他设备修改，请刷新后重试。');
-    const edits={...manual.edits};
-    if(change==='restore')delete edits[slot];
-    else edits[slot]=change===null?null:change.map(([group,count])=>[group,count]);
-    return {edits,versions:{...manual.versions,[slot]:id}};
-  }
-  return {topic,fingerprint,seal,open,apply};
-}
-function editTransport(topic){
-  const fail=()=>{throw new Error('加密信箱校验失败，未确认同步。')};
-  const check=ok=>{if(!ok)fail()};
-  const keyOK=k=>typeof k==='string'&&/^tm-[a-f0-9]{32}$/.test(k);
-  const message=t=>typeof t==='string'&&/^tm1\.[A-Za-z0-9_-]{1,1410}$/.test(t);
-  const pointer=p=>typeof p==='string'&&/^(?:-|[0-9a-f]{64})$/.test(p);
-  check(keyOK(topic));
-  const encoder=new TextEncoder();
-  const hex=b=>Array.from(b,x=>x.toString(16).padStart(2,'0')).join('');
-  const digest=async s=>hex(new Uint8Array(await globalThis.crypto.subtle.digest('SHA-256',encoder.encode(topic+'|'+s))));
-  const nodeKey=async id=>'tm-'+(await digest('node-key|'+id)).slice(0,32);
-  const prefix='tm-head-v1.';
-  async function request(key,body,match){
-    check(keyOK(key));
-    const write=body!==undefined;
-    if(write)check(typeof body==='string'&&encoder.encode(body).length<=2048);
-    const headers=write?{'Content-Type':'text/plain'}:{};
-    if(match!==undefined){check(typeof match==='string'&&match&&match!=='*');headers['If-Match']=match}
-    try{
-      const res=await fetch('https://kv.valkeyrie.com/'+key,{
-        method:write?'POST':'GET',body,headers,credentials:'omit',redirect:'error',
-        referrerPolicy:'no-referrer',cache:'no-store',signal:AbortSignal.timeout(9000)
-      });
-      if(write||!res.ok){
-        await res.body?.cancel();
-        if(!write&&res.status===404)return null;
-        if(write&&match&&res.status===412)return false;
-        check(write&&res.ok);
-        return true;
-      }
-      check(res.status===200);
-      const text=await res.text();
-      check(text.length<=2048&&encoder.encode(text).length<=2048);
-      return {text,etag:res.headers.get('ETag')};
-    }catch{throw new Error('加密信箱暂时无法访问，请稍后重试。')}
-  }
-  async function head(){
-    const value=await request(topic);
-    if(!value)return null;
-    const id=value.text.slice(prefix.length);
-    check(value.text.startsWith(prefix)&&pointer(id));
-    return {id,etag:value.etag};
-  }
-  // Only the single local importer may create a missing head. Writers cannot
-  // create one because this service evaluates If-None-Match after writing.
-  // An expired node does not invalidate a present head. Never reset that head.
-  async function init(){
-    if(await head())return;
-    // Recheck in case a concurrent update became visible during the first GET.
-    if(await head())return;
-    await request(topic,prefix+'-');
-    check(await head()); // A sender may already have appended a node.
-  }
-  async function putVerified(key,body){
-    await request(key,body);
-    check((await request(key))?.text===body);
-  }
-  async function node(id){
-    check(pointer(id)&&id!=='-');
-    const record=await request(await nodeKey(id));
-    if(!record)return {gap:'missing-node'};
-    if(await digest('node|'+record.text)!==id)return {gap:'invalid-node'};
-    let row;
-    try{row=JSON.parse(record.text)}catch{return {gap:'invalid-node'}}
-    if(!Array.isArray(row)||row.length!==2||!pointer(row[0])||!message(row[1]))return {gap:'invalid-node'};
-    return {previous:row[0],text:row[1]};
-  }
-  async function follow(id,visit,stop=()=>false,gap=fail){
-    const seen=new Set();
-    while(id!=='-'){
-      if(stop(id))return;
-      if(seen.has(id))return gap({reason:'cycle',id});
-      seen.add(id);
-      const {previous,text,gap:reason}=await node(id);
-      if(reason)return gap({reason,id});
-      if(visit(id,text))return;
-      id=previous;
-    }
-  }
-  // An envelope can be retried at a different position in the chain. Only
-  // archived node IDs delimit the unread interval, never ciphertext equality.
-  // Missing or corrupt old nodes stop traversal without discarding a verified
-  // newer suffix. Transient transport failures reject instead of advancing it.
-  async function read(knownIds=new Set(),{onGap,onNode}={}){
-    const current=await head();
-    if(!current){
-      await onGap?.({reason:'missing-head',id:null});
-      return [];
-    }
-    const items=[];
-    await follow(current.id,(id,text)=>{items.push({id,text})},
-      id=>knownIds.has(id),info=>onGap?.(info));
-    items.reverse();
-    // The caller controls durable commits. Do not mark nodes as known here.
-    // A failed write must prevent later nodes from becoming checkpoints.
-    if(onNode)for(const {id,text} of items)await onNode(id,text);
-    return items.map(item=>item.text);
-  }
-  async function send(text,probe=false){
-    check(message(text)&&typeof probe==='boolean');
-    if(probe){
-      const key='tm-'+hex(globalThis.crypto.getRandomValues(new Uint8Array(16)));
-      check(key!==topic);
-      await putVerified(key,text);
-      return true;
-    }
-    let current=await head();
-    for(let attempt=0;attempt<5;attempt++){
-      if(!current)throw new Error('加密信箱尚未初始化或已失效，请联系维护者。');
-      check(current.etag);
-      const body=JSON.stringify([current.id,text]);
-      const id=await digest('node|'+body);
-      await putVerified(await nodeKey(id),body);
-      // Some CORS implementations hide 412 responses. Always resolve ambiguous
-      // writes by reading the head back and checking the intervening links.
-      try{await request(topic,prefix+id,current.etag)}catch{}
-      const next=await head();
-      check(next&&next.id!==current.id);
-      if(next.id===id)return true;
-      let found=false,connected=false;
-      await follow(next.id,(cursor,value)=>{
-        if(cursor===id||value===text){found=true;return true}
-        return false;
-      },cursor=>{
-        if(cursor===current.id){connected=true;return true}
-        return false;
-      });
-      if(found)return true;
-      check(connected||current.id==='-');
-      current=next;
-    }
-    throw new Error('其他设备正在同时写入，请稍后刷新并重试。');
-  }
-  return {send,read,init};
-}
-// Only the private fragment activates the editor. The public share action strips all fragments.
-(async()=>{
- const launch=location.hash.slice(6);
- history.replaceState(null,'',location.pathname);
- const banner=el('sync-note'),modal=el('top-editor'),form=el('edit-form');
- const tell=(s,bad=false)=>{el('edit-feedback').textContent=s;el('edit-feedback').className=bad?'error':''};
- const announce=s=>{banner.textContent=s;banner.hidden=!s};
- el('hours').prepend(banner);
- let channel;
- try{
-   channel=await openEditChannel(launch);
-   if(channel.fingerprint!==window.POLL?.editorCheck)throw Error();
- }catch{return announce('编辑链接无效或已更新。当前为只读模式。')}
- canEdit=true;
- el('manage-top').hidden=false;
- showHours();
- const exchange=editTransport(channel.topic).send,day=el('edit-day'),clock=el('edit-time');
- const first=el('edit-pair1'),second=el('edit-pair2'),a=el('edit-count1'),b=el('edit-count2');
- const pending=new Map(),file=el('save-change');
- const slot=()=>day.value+' '+clock.value+':00';
- const beijing=t=>new Date(t+28800000).toISOString().slice(0,19).replace('T',' ');
- const lastTime=()=>Math.min(ms(D.end),Math.floor(Date.now()/600000)*600000);
- const known=s=>D.detail.find(r=>r.slot===s);
- const activeVersion=s=>pending.get(s)?.op.id||D.revisions?.[s]||'0';
- const prefix='tm-board-v2:'+channel.fingerprint+':',journal=new Map();
- const retry=el('retry-change'),choice=el('edit-log-choice');
- const version=s=>D.revisions?.[s]||'0';
- const states={queued:'待发送',sent:'待榜单确认',confirmed:'已同步',conflict:'版本待核对'};
- let storageIssue=false;
- let loaded='',held='',busy=false,backup;
- function setBusy(flag){
-   busy=flag;
-   for(const item of form.querySelectorAll('input,select,button:not(#edit-close)'))item.disabled=flag;
- }
- function saveBackup(data,op){
-   backup={data,op};file.hidden=false;
- }
- function download(backup){
-   if(!backup)return;
-   const link=document.createElement('a');
-   link.href=URL.createObjectURL(new Blob([backup.data],{type:'application/octet-stream'}));
-   link.download='TM-'+backup.op.time+'-'+backup.op.id+'.tm1';link.click();
-   setTimeout(()=>URL.revokeObjectURL(link.href),2000);
- };
- file.onclick=()=>download(backup);
- el('download-change').onclick=()=>download(journal.get(choice.value));
- el('open-change').onclick=()=>{const item=journal.get(choice.value);if(item)edit(item.op.slot)};
- function showItem(){
-   const item=journal.get(choice.value);
-   if(!item)return;
-   const value=item.op.change;
-   el('edit-log-summary').textContent=(value==='restore'?'恢复原始记录':value===null?'删除前两名':value.map(([i,v])=>D.groups.names[i]+' '+n(v)).join(' / '))+' · 保存于 '+beijing(item.op.time);
- }
- choice.onchange=showItem;
- function save(item,status){
-   const id=item.op.id;
-   item.status=status;
-   journal.set(id,item);
-   try{
-     const key=prefix+id,record=JSON.stringify({data:item.data,status});
-     localStorage.setItem(key,record);
-     if(localStorage.getItem(key)!==record)throw Error();
-     item.saved=true;
-   }catch{
-     storageIssue=true;item.saved=false;
-   }
- }
- function progress(){
-   let synced=0,conflicts=0;
-   const old=choice.value,items=Array.from(journal.values()).sort((a,b)=>a.op.time-b.op.time);
-   pending.clear();
-   for(const item of items){
-     if(version(item.op.slot)!==item.op.id)continue;
-     for(let cur=item;cur&&cur.status!=='confirmed';cur=journal.get(cur.op.prev)){
-       save(cur,'confirmed');synced++;
-     }
-     if(loaded===item.op.slot&&modal.open&&held===item.op.id){
-       retry.hidden=true;tell('已在公开榜单核对到本次修改。');
-     }
-   }
-   // Replay the ancestry of each unconfirmed item against the published revision.
-   for(const item of items){
-     if(item.status==='confirmed')continue;
-     const s=item.op.slot,base=version(s);
-     let cur=item;
-     while(cur&&cur.op.prev!==base&&cur.status!=='confirmed')cur=journal.get(cur.op.prev);
-     if(!cur||cur.status==='confirmed'){
-       if(item.status!=='conflict')save(item,'conflict');
-       conflicts++;continue;
-     }
-     if(item.status==='conflict')save(item,'queued');
-     pending.set(s,item);
-   }
-   el('edit-log').hidden=!items.length;
-   choice.replaceChildren(...items.reverse().map(({op,status})=>new Option(op.slot.slice(5,16)+' · '+states[status],op.id)));
-   if(journal.has(old))choice.value=old;
-   showItem();
-   const message=conflicts?'存在版本冲突，请从本机修改记录核对票数后再编辑。':
-     pending.size?pending.size+' 个时点待同步，表格仍显示已发布的票数。':
-     synced?'修改已同步至公开榜单':'请勿公开编辑链接，分享榜单请用上方复制按钮';
-   announce('编辑模式 · '+message+(storageIssue?' 浏览器存储不可用，请下载加密修改单。':''));
- }
- day.min=D.start.slice(0,10);
- first.innerHTML=second.innerHTML=D.groups.names.map((name,i)=>'<option value="'+i+'">'+esc(name)+'</option>').join('');
- const readCount=x=>{const s=x.value.trim();if(!/^(?:\d+|\d{1,3}(?:,\d{3})+)$/.test(s))return NaN;return Number(s.replaceAll(',',''))};
- function gap(){
-   const x=readCount(a),y=readCount(b);
-   el('edit-diff').textContent=Number.isSafeInteger(x)&&Number.isSafeInteger(y)?(x<y?'第一名票数不能少于第二名':'票差 '+n(x-y)+' 票'):'';
- }
- function loadPoint(){
-   loaded=slot();held=activeVersion(loaded);
-   const row=known(loaded),wait=pending.get(loaded);
-   const raw=D.groups.rows.find(x=>x.slot===loaded);
-   const original=groupGood(raw)?raw.votes.map((v,i)=>[i,v]).sort((x,y)=>y[1]-x[1]).slice(0,2):null;
-   const values=wait?(wait.op.change==='restore'?original:wait.op.change):good(row)?row.top.map(p=>[D.groups.names.indexOf(p.name),p.votes]):null;
-   const fallback=D.detail.findLast(x=>good(x)&&x.slot<=loaded)?.top;
-   const fill=(i,select,count)=>{
-     select.value=String(values?.[i]?.[0]??(fallback?D.groups.names.indexOf(fallback[i].name):i));
-     count.value=String(values?.[i]?.[1]??'');
-   };
-   fill(0,first,a);fill(1,second,b);
-   el('edit-origin').textContent=wait?states[wait.status]+' · 下方显示本机修改':(row?.status||'尚无记录')+(good(row)?' · '+row.top.map(p=>p.name+' '+n(p.votes)).join(' / '):' · 可补录两组票数');
-   el('edit-remove').hidden=!values;
-   el('edit-restore').hidden=!(wait||row?.status?.startsWith('手动'));
-   el('edit-submit').textContent=values?'保存修改':'新增记录';
-   file.hidden=true;backup=null;retry.hidden=!wait;
-   if(wait)saveBackup(wait.data,wait.op);
-   tell(wait?(wait.status==='queued'?'尚未发出，请重试发送。':'尚未收到 Git 同步确认。'):'');gap();
- }
- function times(at){
-   let html='';
-   for(let i=0;i<144;i++){
-     const hh=String(Math.floor(i/6)).padStart(2,'0')+':'+(i%6)+'0';
-     const time=day.value+' '+hh+':00';
-     if(time>=D.start&&ms(time)<=lastTime())html='<option value="'+hh+'">'+hh+'</option>'+html;
-   }
-   clock.innerHTML=html;if(at&&html.includes('"'+at+'"'))clock.value=at;
-   if(html)loadPoint();else tell('请选择采集区间内的日期。',true);
- }
- function edit(s){
-   if(busy){if(!modal.open)modal.showModal();return}
-   day.max=beijing(lastTime()).slice(0,10);
-   day.value=s.slice(0,10);times(hm(s));modal.showModal();
- }
- el('manage-top').onclick=()=>edit(pending.keys().next().value||D.hourly.at(-1)?.slot||beijing(lastTime()));
- el('hour-scroll').addEventListener('click',ev=>{
-   const btn=ev.target.closest('button[data-edit-slot]');if(btn)edit(btn.dataset.editSlot);
- });
- day.onchange=()=>times(clock.value);clock.onchange=loadPoint;
- a.oninput=b.oninput=gap;
- el('edit-close').onclick=()=>modal.close();
- async function deliver(item){
-   let sent=false;
-   try{
-     await exchange(item.data,false);
-     save(item,'sent');sent=true;
-   }catch{}
-   progress();loadPoint();
-   const warning=item.saved?'':'浏览器未能持久保存，请立即下载加密修改单。';
-   tell((sent?'中转已回读。等待维护端核验并同步至 GitHub。':'未取得中转回执。'+(item.saved?'本机已保存，可重试发送或下载加密修改单。':''))+warning,!sent||!!warning);
-   return sent;
- }
- retry.onclick=async()=>{
-   if(busy||!loaded||!pending.has(loaded))return;
-   setBusy(true);tell('正在重发已保存的修改…');
-   try{
-     const list=[];
-     for(let item=pending.get(loaded);item&&item.status!=='confirmed';item=journal.get(item.op.prev)){
-       list.push(item);if(item.op.prev===version(loaded))break;
-     }
-     for(const item of list.reverse())if(!await deliver(item))break;
-   }finally{setBusy(false)}
- };
- async function send(change){
-   if(busy)return;
-   if(!day.value||!clock.value||loaded!==slot())return tell('请先选择有效日期和时点。',true);
-   if(held!==activeVersion(loaded))return tell('此记录已变化，请重新选择时间核对。',true);
-   if(pending.get(loaded)?.status==='queued')return tell('本时点有未发出的修改，请先点「重试发送」。',true);
-   const op={slot:loaded,change,prev:held,id:crypto.randomUUID(),time:Date.now()};
-   try{channel.apply(D,{edits:{},versions:{[loaded]:held}},op)}catch(e){return tell(e.message,true)}
-   if(change===null&&!confirm('确定删除 '+stamp(loaded)+' 的前两名记录？相关增量将显示暂缺，原始 13 组记录仍会保留。'))return;
-   if(change==='restore'&&!confirm('恢复 '+stamp(loaded)+' 原始采集结果？手动修改会撤销。'))return;
-   setBusy(true);tell('正在加密并核对提交…');file.hidden=true;
-   try{
-     const item={op,data:await channel.seal(op)};
-     save(item,'queued');saveBackup(item.data,op);
-     progress();
-     await deliver(item);
-   }catch{
-     tell('未确认同步。请检查浏览器的加密和存储支持。',true);
-   }finally{setBusy(false)}
- }
- form.onsubmit=e=>{e.preventDefault();send([[Number(first.value),readCount(a)],[Number(second.value),readCount(b)]])};
- el('edit-remove').onclick=()=>send(null);
- el('edit-restore').onclick=()=>send('restore');
- el('check-relay').onclick=async()=>{
-   if(busy)return;
-   setBusy(true);tell('正在检测加密通道…');
-   try{await exchange(await channel.seal({kind:'probe',nonce:crypto.randomUUID()}),true);tell('中转已写入并回读，检测未提交任何票数。')}
-   catch(e){
-     const msg=/^中转服务返回 \d+$/.test(e.message)?e.message:e.name==='TypeError'?'浏览器未能连接中转服务':e.name==='TimeoutError'?'连接超时':'中转未确认回执';
-     tell(msg+'。仍可保存加密修改单。',true);
-   }
-   finally{setBusy(false)}
- };
- try{
-   for(const key of Object.keys(localStorage).filter(k=>k.startsWith(prefix))){
-     try{
-       const {data,status}=JSON.parse(localStorage.getItem(key)),op=await channel.open(data);
-       if(!op.slot||key!==prefix+op.id||!Object.hasOwn(states,status))throw Error();
-       journal.set(op.id,{op,data,status,saved:true});
-     }catch{storageIssue=true}
-   }
- }catch{storageIssue=true}
- try{
-   for(const key of Object.keys(sessionStorage).filter(k=>k.startsWith('tm-board-pending-v1:'))){
-     try{
-       const data=sessionStorage.getItem(key),op=await channel.open(data);
-       if(op.slot&&!journal.has(op.id))save({op,data},'queued');
-     }catch{}
-   }
- }catch{}
- progress();window.checkManualSync=progress;
-})().catch(()=>message('编辑模块加载失败，请在系统浏览器打开编辑链接'));
-
-}
-
 render();
 if(!window.SNAPSHOT){
  setInterval(()=>{
