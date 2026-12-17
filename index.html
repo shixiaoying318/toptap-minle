@@ -905,7 +905,7 @@ footer.flex{padding:22px 4px calc(32px + env(safe-area-inset-bottom,0px));color:
   <button data-period="detail" aria-pressed="false">10 分钟明细</button>
  </nav>
  <details class="card chart groups" id="groups">
-  <summary>查看单次排名<span id="group-preview"></span></summary>
+  <summary>查看分组票数<span id="group-preview"></span></summary>
   <div class="group-tools">
    <div class="group-picker">
     <button class="step" data-move="-1" aria-label="上一个时点">‹</button>
@@ -1376,7 +1376,8 @@ function board(){
  const state=D.trial?'非整点试读':last?'最近有效':'暂无有效记录';
  el('meta').innerHTML='<span>'+state+'</span>'+(last?'<time>'+esc(stamp(last.slot))+'</time>':'')+'<span>北京时间</span>'+(window.SNAPSHOT?'':'<button class="icon" data-reload title="检查最新数据" aria-label="检查最新数据">'+icon('reload')+'</button>');
  const bar=el('notice');
- const alert=!point?'未能加载数据，请刷新后重试。':D.trial?'试读不计入正式趋势和区间通报。':!good(point)?stamp(point.slot)+' 采集缺失（'+point.status+'）':Date.now()>ms(D.end)?'采集已结束，以下为历史记录。':!window.SNAPSHOT&&Date.now()-ms(point.slot)>20*60000?'尚未收到更新，当前显示已保存的记录。':'';
+ const observed=point?.status==='部分采集'?groupValues(D.groups?.rows?.find(r=>r.slot===point.slot)):null;
+ const alert=!point?'未能加载数据，请刷新后重试。':D.trial?'试读不计入正式趋势和区间通报。':observed&&!good(point)?stamp(point.slot)+' 已读 '+observed.filter(v=>v!==null).length+'/13 组，详见分组票数。前两名待核实。':!good(point)?stamp(point.slot)+' 采集缺失（'+point.status+'）':Date.now()>ms(D.end)?'采集已结束，以下为历史记录。':!window.SNAPSHOT&&Date.now()-ms(point.slot)>20*60000?'尚未收到更新，当前显示已保存的记录。':'';
  bar.hidden=!alert;bar.textContent=alert;
  reportBoard();
  el('footer').textContent=(window.SNAPSHOT?'离线快照 · 保存于 ':'生成时间 ')+(D.generated||'—');
@@ -1397,7 +1398,7 @@ function showHours(){
  const body=slice.map(r=>{
    const label='<time><span>'+esc(r.slot.slice(5,10))+'</span> <span>'+esc(hm(r.slot))+'</span></time>';
    const t='<th scope="row">'+label+(r.status==='手动录入'?'<span class="manual-label">补录</span>':'')+'</th>';
-   if(!good(r))return '<tr class="hour-missing">'+t+'<td colspan="3"><span>缺失</span> '+esc(r.status||'未取得票数')+'</td><td class="hour-num" colspan="5"></td></tr>';
+   if(!good(r))return '<tr class="hour-missing">'+t+'<td colspan="3">'+(r.status==='部分采集'?'<span>部分采集</span> 排名待核实':'<span>缺失</span> '+esc(r.status||'未取得票数'))+'</td><td class="hour-num" colspan="5"></td></tr>';
    const cells=r.top.map((p,i)=>{
      const c=supporter(p.name),paint=t=>fanText(p.name,t);
      return '<td class="hour-pair'+c+'"><b>'+paint(esc(p.name))+'</b><small>'+paint(n(p.votes))+' <em>'+paint(delta(p.delta))+'</em></small></td>'+
